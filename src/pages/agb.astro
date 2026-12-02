@@ -1,0 +1,26 @@
+---
+// AGB von Chris. Text steht in src/content/seiten/agb.md (auch im Redaktionssystem änderbar).
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Rechtstext from '../components/Rechtstext.astro';
+import { seite } from '../data/seiten';
+import { site } from '../data/site';
+
+const agb = await seite('agb');
+const { Content } = await render(agb);
+const k = site.kontakt;
+---
+
+<Layout title={`AGB | ${site.name}`} description={agb.data.beschreibung}>
+	<Rechtstext>
+		<h1>{agb.data.titel}</h1>
+		<p>
+			{site.marke} {site.version}<br />
+			{site.inhaber}, Einzelunternehmer<br />
+			{k.strasse}, {k.plz} {k.ort}<br />
+			E-Mail: <a href={`mailto:${k.email}`}>{k.email}</a>
+		</p>
+		<Content />
+		{agb.data.stand && <p class="stand">Stand: {agb.data.stand}</p>}
+	</Rechtstext>
+</Layout>

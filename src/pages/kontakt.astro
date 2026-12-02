@@ -1,0 +1,75 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Rubrik from '../components/Rubrik.astro';
+import Platzhalter from '../components/Platzhalter.astro';
+import Foto from '../components/Foto.astro';
+import KontaktFormular from '../components/KontaktFormular.astro';
+import WhatsApp from '../components/WhatsApp.astro';
+import { seite } from '../data/seiten';
+import { site } from '../data/site';
+
+const ko = (await seite('kontakt')).data;
+const k = site.kontakt;
+---
+
+<Layout title={`Kontakt | ${site.name}`} description={ko.beschreibung}>
+	<section class="wrap kopf">
+		<Rubrik text={ko.rubrik} />
+		<div class="kopf-raster">
+			<div>
+				<h1>{ko.titel}</h1>
+				{ko.oben && <p class="oben">{ko.oben}</p>}
+				{ko.einleitung && <p class="einleitung">{ko.einleitung}</p>}
+				<div class="aktionen"><WhatsApp /></div>
+			</div>
+			<Foto name="kontakt" alt="Chris lacht am Messestand und hält seinen Hund Woody im Arm" platzhalter="Foto" format="3 / 2" sizes="(max-width: 900px) 100vw, 45vw" laden="eager" />
+		</div>
+
+		<dl class="wege">
+			<div>
+				<dt>Telefon</dt>
+				<dd><a href={`tel:${k.telefon.replaceAll(' ', '')}`}>{k.telefon}</a></dd>
+			</div>
+			<div>
+				<dt>E-Mail</dt>
+				<dd>{k.email ? <a href={`mailto:${k.email}`}>{k.email}</a> : <Platzhalter text="E-Mail Adresse fehlt" klein />}</dd>
+			</div>
+			<div>
+				<dt>Zuhause in</dt>
+				<dd>{k.ort}, Schleswig-Holstein</dd>
+			</div>
+		</dl>
+	</section>
+
+	<section class="abschnitt sand">
+		<div class="wrap raster">
+			<div>
+				<Rubrik text="Nachricht" />
+				<h2>{ko.formularTitel}</h2>
+				<p class="text">{ko.formularText}</p>
+				<p class="text"><a class="pfeil" href="/mantrailing#anmeldung">Zur Anfrage für ein Format</a></p>
+			</div>
+			<KontaktFormular />
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.kopf { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 6vw, 5rem); }
+	.kopf-raster { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+	.oben { margin-top: 1rem; }
+	.einleitung { margin-top: 1.25rem; }
+	.wege { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem 2rem; margin-top: clamp(2.5rem, 5vw, 3.5rem); padding-top: 1.25rem; border-top: 1px solid var(--linie); }
+	dt { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rubrik); }
+	dd { margin: 0.2rem 0 0; font-weight: 700; }
+	.raster { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+	.text { margin-top: 1.25rem; max-width: 30em; }
+
+	@media (max-width: 900px) {
+		.kopf-raster { grid-template-columns: 1fr; }
+		.raster { grid-template-columns: 1fr; }
+	}
+	@media (max-width: 620px) {
+		.wege { grid-template-columns: 1fr; }
+	}
+</style>

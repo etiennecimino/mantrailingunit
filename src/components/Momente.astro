@@ -1,0 +1,34 @@
+---
+// Fotogalerie „Momente“ auf der Startseite, bis zu sechs Fotos.
+// Solange Chris noch keine ausgesucht hat, zeigt der Entwurf sechs Platzhalter, live erscheint dann nichts.
+import { Image } from 'astro:assets';
+import Platzhalter from './Platzhalter.astro';
+import { site } from '../data/site';
+
+interface Props {
+	fotos: { bild: ImageMetadata; alt: string }[];
+}
+const fotos = Astro.props.fotos.slice(0, 6);
+const leer = fotos.length === 0;
+---
+
+{(!leer || site.entwurf) && (
+	<div class="momente">
+		{leer
+			? Array.from({ length: 6 }, (_, i) => <Platzhalter text={`Foto ${i + 1} von Chris: ein Moment, bei dem man sofort Lust bekommt`} format="3 / 2" />)
+			: fotos.map((f) => (
+					<figure class="foto">
+						<Image src={f.bild} alt={f.alt} widths={[480, 800, 1200].filter((b) => b <= f.bild.width)} sizes="(max-width: 700px) 50vw, 33vw" loading="lazy" />
+					</figure>
+				))}
+	</div>
+)}
+
+<style>
+	.momente { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+	.foto { margin: 0; aspect-ratio: 3 / 2; overflow: hidden; background: var(--sand); }
+	.foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms ease; }
+	.foto:hover img { transform: scale(1.03); }
+	@media (max-width: 700px) { .momente { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; } }
+	@media (prefers-reduced-motion: reduce) { .foto img { transition: none; } }
+</style>

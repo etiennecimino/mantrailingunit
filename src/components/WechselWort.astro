@@ -1,0 +1,80 @@
+---
+// Wechselnde Wörter wie auf Etiennes Portfolio. Screenreader lesen alle Wörter auf einmal,
+// bei „Bewegung reduzieren“ im Betriebssystem bleibt das erste Wort stehen.
+// Bei jedem Wechsel meldet das Wort seine Nummer (Ereignis „wechselwort“), damit das Wörterbuch mitwechseln kann.
+interface Props {
+	woerter: string[];
+	takt?: number; // Millisekunden pro Wort
+}
+const { woerter, takt = 2400 } = Astro.props;
+---
+
+<span class="wechsel" data-wechsel={JSON.stringify(woerter)} data-takt={takt}>
+	<span class="sr-only">{woerter.join(', ')}</span>
+	<span class="wort" aria-hidden="true">{woerter[0]}</span>
+</span>
+
+<script>
+	// Steuerung von außen (Punkte unter dem Wörterbuch): Ereignis „wechselwort-steuern“ mit aktion gehe (mit i); zurueck, weiter, pause, spielen gehen auch.
+	// Meldet jeden Wechsel als „wechselwort“ (i) und den Zustand als „wechselwort-status“ (laeuft, i).
+	const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	document.querySelectorAll<HTMLElement>('[data-wechsel]').forEach((el) => {
+		const woerter: string[] = JSON.parse(el.dataset.wechsel ?? '[]');
+		const takt = Number(el.dataset.takt) || 2400;
+		const wort = el.querySelector<HTMLElement>('.wort');
+		if (!wort || woerter.length < 2) return;
+		let i = 0;
+		let letzte = Date.now();
+		let laeuft = !ruhig; // bei „Bewegung reduzieren“ nur per Knopf
+		let maus = false;
+
+		const melden = () => document.dispatchEvent(new CustomEvent('wechselwort-status', { detail: { laeuft, i } }));
+		function zeige(neu: number) {
+			wort!.classList.add('raus');
+			document.dispatchEvent(new CustomEvent('wechselwort', { detail: { raus: true } }));
+			setTimeout(() => {
+				i = (neu + woerter.length) % woerter.length;
+				wort!.textContent = woerter[i];
+				wort!.classList.remove('raus');
+				document.dispatchEvent(new CustomEvent('wechselwort', { detail: { i } }));
+				melden();
+			}, 280);
+			letzte = Date.now();
+		}
+
+		// Mit der Maus über Wort, Erklärung oder Punkten bleibt alles stehen (Wunsch von Chris, 20.11.2026).
+		// Danach kommt das nächste Wort frühestens nach 1,5 Sekunden.
+		document.querySelectorAll<HTMLElement>('[data-wechsel-halt]').forEach((bereich) => {
+			bereich.addEventListener('mouseenter', () => { maus = true; });
+			bereich.addEventListener('mouseleave', () => { maus = false; letzte = Math.max(letzte, Date.now() - takt + 1500); });
+		});
+
+		document.addEventListener('wechselwort-steuern', (ev) => {
+			const d = (ev as CustomEvent<{ aktion: string; i?: number }>).detail;
+			if (d.aktion === 'pause') { laeuft = false; melden(); }
+			if (d.aktion === 'spielen') { laeuft = true; letzte = Date.now(); melden(); }
+			if (d.aktion === 'zurueck') { laeuft = false; zeige(i - 1); }
+			if (d.aktion === 'weiter') { laeuft = false; zeige(i + 1); }
+			// Klick auf einen Punkt: Wort zeigen und doppelt so lange stehen lassen, dann geht es von allein weiter
+			if (d.aktion === 'gehe' && typeof d.i === 'number' && d.i !== i) { zeige(d.i); letzte = Date.now() + takt; }
+		});
+
+		setInterval(() => {
+			if (!laeuft || maus || document.hidden || Date.now() - letzte < takt) return;
+			zeige(i + 1);
+		}, 200);
+		melden();
+	});
+</script>
+
+<style>
+	.wechsel { display: inline-block; position: relative; }
+	.wort {
+		display: inline-block;
+		border-bottom: 0.12em solid var(--gelb);
+		transition: opacity 280ms ease, transform 280ms ease;
+	}
+	.wort.raus { opacity: 0; transform: translateY(0.35em); }
+	/* Auf dunklem Grund leuchtet das Wort gelb. Auf Weiß bleibt es dunkel mit gelbem Strich, gelbe Schrift auf Weiß wäre kaum lesbar. */
+	:global(.dunkel) .wort, :global([data-design='dunkel']) .wort { color: var(--gelb); border-bottom-color: transparent; }
+</style>

@@ -1,0 +1,8 @@
+# Einstellungen für Netlify. Damit baut Netlify die Seite genauso wie dein PC.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Astro 7 braucht mindestens Node 22.23.4. Dein PC hat Node 24.
+  NODE_VERSION = "24"

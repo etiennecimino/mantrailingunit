@@ -1,0 +1,62 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Rubrik from '../components/Rubrik.astro';
+import Foto from '../components/Foto.astro';
+import InfoFormular from '../components/InfoFormular.astro';
+import WhatsApp from '../components/WhatsApp.astro';
+import { seite } from '../data/seiten';
+import { site } from '../data/site';
+
+const eintrag = await seite('business-chance');
+const bc = eintrag.data;
+const { Content } = await render(eintrag);
+---
+
+<Layout title={`${bc.titel} | ${site.name}`} description={bc.beschreibung}>
+	<section class="wrap kopf">
+		<Rubrik text={bc.rubrik} />
+		<div class="kopf-raster">
+			<div>
+				<h1>{bc.titel}</h1>
+				{bc.einleitung && <p class="einleitung">{bc.einleitung}</p>}
+				<div class="prosa"><Content /></div>
+			</div>
+			<Foto name="business-chance" alt="Viele Schalen mit frischem Futter, Obst und Gemüse von oben" platzhalter="Foto" format="4 / 5" sizes="(max-width: 900px) 100vw, 35vw" laden="eager" />
+		</div>
+	</section>
+
+	<section class="abschnitt sand">
+		<div class="wrap raster">
+			<div>
+				<Rubrik text="Infogespräch" />
+				<h2>{bc.formularTitel}</h2>
+				<p class="text">{bc.formularText}</p>
+				<p class="text direkt">Lieber direkt?</p>
+				<div class="direkt-wege">
+					{site.terminLink && <a class="knopf" href={site.terminLink} target="_blank" rel="noopener">Termin im Kalender buchen</a>}
+					<WhatsApp rand />
+				</div>
+			</div>
+			<InfoFormular />
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.kopf { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 6vw, 5rem); }
+	.kopf-raster { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+	.einleitung { margin-top: 1.75rem; }
+	.prosa:not(:empty) { margin-top: 1.25rem; }
+	.prosa :global(h2) { font-size: clamp(1.6rem, 3vw, 2.2rem); margin-top: 2.2em; }
+	.prosa :global(h3) { font-size: 1.2rem; }
+	.platz { margin-top: 2rem; max-width: 38em; }
+	.raster { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+	.text { margin-top: 1.25rem; max-width: 30em; }
+	.direkt-wege { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+	.direkt { margin-bottom: 0.75rem; font-weight: 700; }
+
+	@media (max-width: 900px) {
+		.raster, .kopf-raster { grid-template-columns: 1fr; }
+	}
+</style>

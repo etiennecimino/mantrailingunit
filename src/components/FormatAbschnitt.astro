@@ -1,0 +1,73 @@
+---
+// Ein Format auf der Mantrailing Seite. Die id ist der Dateiname, so ist jedes Format direkt verlinkbar.
+import { render, type CollectionEntry } from 'astro:content';
+import Rubrik from './Rubrik.astro';
+import Foto from './Foto.astro';
+import Fakten from './Fakten.astro';
+import TerminListe from './TerminListe.astro';
+import { kommendeTermine } from '../data/termine';
+
+interface Props {
+	format: CollectionEntry<'formate'>;
+	nummer: number;
+	termineLeer: string;
+}
+
+const { format, nummer, termineLeer } = Astro.props;
+const f = format.data;
+const seitenverhaeltnis = { quer: '3 / 2', hoch: '4 / 5', panorama: '21 / 9' }[f.bildFormat];
+const { Content } = await render(format);
+const termine = await kommendeTermine(format.id);
+---
+
+<section id={format.id} class="format wrap">
+	<Rubrik text={f.edition} nummer={String(nummer).padStart(2, '0')} />
+
+	<div class="raster">
+		<div class="kopf">
+			<h2>{f.titel}{f.neu && <span class="neu">Neu</span>}</h2>
+			<p class="oben">{f.oben}</p>
+			{f.untertitel && <p class="untertitel">{f.untertitel}</p>}
+			<div class="bild">
+				<Foto bild={f.bild} name={format.id} alt={f.bildAlt} platzhalter={`Foto: ${f.titel}`} format={seitenverhaeltnis} sizes="(max-width: 900px) 100vw, 40vw" />
+			</div>
+		</div>
+
+		<div class="inhalt">
+			<div class="prosa"><Content /></div>
+
+			<Fakten fakten={f.fakten} />
+
+		</div>
+	</div>
+
+	<!-- Termine über die volle Breite, die nächsten zwei sichtbar, der Rest über „Weitere Termine“ (Wunsch von Chris, 27.11.2026) -->
+	<div class="termine-block">
+		<h3 class="termine-titel">Termine</h3>
+		<TerminListe termine={termine} leer={termineLeer} sichtbar={2}>
+			<a class="knopf" href={`?format=${format.id}#anmeldung`}>{f.knopf ?? `${f.titel} anfragen`}</a>
+		</TerminListe>
+	</div>
+</section>
+
+<style>
+	.format { padding-block: clamp(3.5rem, 7vw, 5.5rem); }
+	.raster {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+		gap: clamp(2rem, 5vw, 4.5rem);
+		align-items: start;
+	}
+	h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+	.oben { margin-top: 1rem; }
+	.untertitel { margin-top: 0.4rem; color: var(--leise); }
+	.bild { margin-top: 2rem; }
+
+
+	.termine-block { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
+	.termine-titel { margin: 0 0 0.75rem; font-size: 1.2rem; }
+
+	@media (max-width: 900px) {
+		.raster { grid-template-columns: 1fr; }
+	}
+</style>

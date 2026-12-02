@@ -1,0 +1,58 @@
+---
+// Stimmen von Teilnehmern. Nur echte Texte mit Einverständnis der Verfasser, nichts erfinden.
+// Ohne Stimmen zeigt der Entwurf drei Platzhalter, live erscheint dann nichts.
+import { Image } from 'astro:assets';
+import Platzhalter from './Platzhalter.astro';
+import { site } from '../data/site';
+
+interface Props {
+	stimmen: { text: string; name?: string; rolle?: string; bild?: ImageMetadata }[];
+}
+const { stimmen } = Astro.props;
+---
+
+{stimmen.length > 0 ? (
+	<ul class="stimmen">
+		{stimmen.map((s) => (
+			<li>
+				{s.bild && (
+					<Image src={s.bild} alt={s.name ? `${s.name} mit ihrem Hund` : 'Teilnehmerin mit Hund'} widths={[400, 700, 900].filter((b) => b <= s.bild!.width)} sizes="(max-width: 900px) 100vw, 33vw" class="foto" />
+				)}
+				<div class="inhalt">
+					<blockquote>
+						<p>{s.text}</p>
+					</blockquote>
+					<p class="wer">
+						{s.name && <strong>{s.name}</strong>}
+						{s.rolle && <span>{s.rolle}</span>}
+					</p>
+				</div>
+			</li>
+		))}
+	</ul>
+) : (
+	site.entwurf && (
+		<ul class="stimmen">
+			{[1, 2, 3].map((n) => (
+				<li><Platzhalter text={`Stimme ${n}: echter Text einer Teilnehmerin oder eines Teilnehmers, mit Einverständnis`} /></li>
+			))}
+		</ul>
+	)
+)}
+
+<style>
+	/* Karten mit großem Foto. Bei 4 oder 5 Stimmen rückt die letzte Reihe in die Mitte. */
+	/* Letzte Reihe linksbündig (Wunsch von Chris, 26.11.2026) */
+	.stimmen { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 1.5rem; }
+	li { flex: 0 1 calc((100% - 3rem) / 3); display: flex; flex-direction: column; background: var(--papier); }
+	.foto { width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; }
+	.inhalt { display: grid; align-content: start; gap: 1.1rem; padding: 1.4rem 1.4rem 1.6rem; }
+	blockquote { margin: 0; font-style: italic; font-size: 1.02rem; line-height: 1.6; }
+	blockquote p::before { content: '„'; }
+	blockquote p::after { content: '“'; }
+	.wer { display: grid; gap: 0.1rem; font-size: 0.92rem; }
+	.wer strong { font-family: var(--serif); font-size: 1.1rem; }
+	.wer span { color: var(--leise); }
+	@media (max-width: 1000px) { li { flex-basis: calc((100% - 1.5rem) / 2); } }
+	@media (max-width: 640px) { li { flex-basis: 100%; } }
+</style>

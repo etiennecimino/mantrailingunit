@@ -1,0 +1,142 @@
+---
+// Liste von Terminen. Vergangene Termine blendet ein kleines Skript im Browser aus,
+// damit sie auch ohne neuen Build verschwinden.
+// Mit „sichtbar“ zeigt die Liste nur die nächsten Termine, der Rest kommt über den Knopf „Weitere Termine“
+// (Wunsch von Chris, 27.11.2026: die Liste soll nicht endlos lang werden, wenn neue Termine dazukommen).
+import { getCollection } from 'astro:content';
+import { datumText, isoDatum, plaetzeText, type Termin } from '../data/termine';
+import { site } from '../data/site';
+
+interface Props {
+	termine: Termin[];
+	leer: string; // Text, wenn es keine Termine gibt
+	mitFormat?: boolean; // Formatname anzeigen (auf der Startseite)
+	sichtbar?: number; // so viele Termine zeigen, der Rest steckt hinter „Weitere Termine“ (0 = alle)
+}
+
+const { termine, leer, mitFormat = false, sichtbar = 0 } = Astro.props;
+const formate = new Map((await getCollection('formate')).map((f) => [f.id, f.data.titel]));
+const mitAktion = Astro.slots.has('default');
+const versteckt = sichtbar > 0 ? Math.max(0, termine.length - sichtbar) : 0;
+
+// Mindestzahl aus § 7 der AGB, gilt für Trailreisen, Kurztrips und Workshops
+const min = site.mindestTeams;
+const mitMindestzahl = (t: Termin) => min.formate.includes(t.data.format.id);
+const hinweisMindestzahl = termine.some(mitMindestzahl);
+
+function anfrageLink(t: Termin) {
+	const termin = `${datumText(t.data.von, t.data.bis)}, ${t.data.ort}`;
+	return `/mantrailing?format=${t.data.format.id}&termin=${encodeURIComponent(termin)}#anmeldung`;
+}
+
+function eckdaten(t: Termin) {
+	return [t.data.ort, t.data.zeit, t.data.teams && `${t.data.teams} Plätze`, t.data.preis].filter(Boolean).join(' · ');
+}
+---
+
+<div class="termine" data-termine data-sichtbar={sichtbar}>
+	{termine.length > 0 && (
+		<ul>
+			{termine.map((t, i) => (
+				<li data-bis={isoDatum(t.data.bis ?? t.data.von)} class:list={{ voll: t.data.plaetze === 'ausgebucht' }} hidden={sichtbar > 0 && i >= sichtbar}>
+					<span class="datum">{datumText(t.data.von, t.data.bis)}</span>
+					<span class="was">
+						<span class="kopf">
+							{mitFormat && <span class="tag">{formate.get(t.data.format.id)}</span>}
+							<strong class="titel">{t.data.hinweis ?? formate.get(t.data.format.id)}</strong>
+						</span>
+						<span class="eckdaten">{eckdaten(t)}</span>
+						{t.data.besonderheit && <span class="inklusive"><span class="label">Inklusive</span> {t.data.besonderheit}</span>}
+					</span>
+					<span class:list={['status', t.data.plaetze]}>
+						{t.data.beispiel && <span class="neu">Beispiel</span>}
+						{plaetzeText[t.data.plaetze]}
+					</span>
+					<a class="pfeil" href={anfrageLink(t)}>{t.data.plaetze === 'ausgebucht' ? 'Warteliste' : 'Anfragen'}</a>
+				</li>
+			))}
+		</ul>
+	)}
+	<p class="leer" hidden={termine.length > 0} data-leer>{leer}</p>
+	{(mitAktion || versteckt > 0) && (
+		<div class="aktionen">
+			<slot />
+			{sichtbar > 0 && (
+				<button type="button" class="knopf rand mehr" data-mehr aria-expanded="false" hidden={versteckt === 0}>
+					Weitere Termine <span data-anzahl>({versteckt})</span>
+				</button>
+			)}
+		</div>
+	)}
+	{hinweisMindestzahl && (
+		<p class="mindestzahl">
+			Trailreisen, Kurztrips und Workshops finden ab {min.anzahl} Teams statt. Kommen weniger zusammen, kann ich den Termin bis spätestens {min.absageTage} Tage vorher absagen. Bereits gezahltes Geld bekommst du dann zurück. Mehr in den <a href="/agb">AGB</a>.
+		</p>
+	)}
+</div>
+
+<script>
+	const heute = new Date().toISOString().slice(0, 10);
+	document.querySelectorAll<HTMLElement>('[data-termine]').forEach((block) => {
+		const kommend = [...block.querySelectorAll<HTMLElement>('li[data-bis]')].filter((li) => {
+			const vorbei = (li.dataset.bis ?? '') < heute;
+			if (vorbei) li.remove();
+			return !vorbei;
+		});
+		if (block.querySelector('ul') && kommend.length === 0) block.querySelector('[data-leer]')?.removeAttribute('hidden');
+
+		const sichtbar = Number(block.dataset.sichtbar) || 0;
+		const knopf = block.querySelector<HTMLButtonElement>('[data-mehr]');
+		if (!sichtbar || !knopf) return;
+		let offen = false;
+		const zeigen = () => {
+			kommend.forEach((li, i) => { li.hidden = !offen && i >= sichtbar; });
+			const rest = Math.max(0, kommend.length - sichtbar);
+			knopf.hidden = rest === 0;
+			knopf.setAttribute('aria-expanded', String(offen));
+			knopf.innerHTML = offen ? 'Weniger Termine' : `Weitere Termine <span data-anzahl>(${rest})</span>`;
+		};
+		knopf.addEventListener('click', () => { offen = !offen; zeigen(); });
+		zeigen();
+	});
+</script>
+
+<style>
+	.mindestzahl { margin-top: 1rem; font-size: 0.85rem; color: var(--leise); max-width: 46rem; }
+	/* Die Liste passt sich ihrer Spalte an: breit eine Zeile pro Termin, schmal untereinander */
+	.termine { container-type: inline-size; }
+	ul { list-style: none; padding: 0; }
+	li {
+		display: grid;
+		grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto auto;
+		gap: 0.3rem 1.5rem;
+		align-items: baseline;
+		padding-block: 0.8rem;
+		border-bottom: 1px solid var(--linie);
+	}
+	li[hidden] { display: none; }
+	li:first-child { border-top: 1px solid var(--linie); }
+	.datum { font-weight: 700; font-variant-numeric: tabular-nums; }
+	.was { display: grid; gap: 0.15rem; }
+	.kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; }
+	.tag { padding: 0.12rem 0.5rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #1b1b19; background: var(--gelb); }
+	.titel { font-family: var(--serif); font-size: 1.15rem; line-height: 1.25; }
+	.eckdaten { font-size: 0.9rem; color: var(--leise); }
+	.inklusive { font-size: 0.92rem; font-weight: 600; }
+	.inklusive .label { margin-right: 0.3rem; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--rubrik); }
+	.status { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--leise); white-space: nowrap; }
+	/* Ausgebucht: als Schild, die Zeile etwas zurückgenommen (Wunsch von Chris, 26.11.2026) */
+	.status.ausgebucht { padding: 0.15rem 0.55rem; border: 1px solid currentColor; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinte); justify-self: start; align-self: start; width: fit-content; }
+	li.voll .datum, li.voll .was { opacity: 0.6; }
+	.pfeil { white-space: nowrap; }
+	.leer { color: var(--leise); max-width: 36em; }
+	.aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-top: 1.5rem; }
+	.mehr { cursor: pointer; font-family: inherit; }
+	.mehr[hidden] { display: none; }
+
+	@container (max-width: 40rem) {
+		li { grid-template-columns: minmax(0, 1fr) auto; }
+		.was, .status { grid-column: 1; }
+		.pfeil { grid-column: 2; grid-row: 1; }
+	}
+</style>

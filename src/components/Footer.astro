@@ -1,0 +1,35 @@
+---
+import { site, whatsappLink } from '../data/site';
+const jahr = new Date().getFullYear();
+---
+
+<footer class:list={[{ dunkel: site.design === 'gemischt' }]}>
+	<div class="wrap">
+		<div>
+			<p class="marke">{site.marke} <span class="markierung">{site.version}</span></p>
+			<p>{site.slogan}</p>
+			<p class="copy">© {jahr} {site.name}</p>
+		</div>
+		<nav aria-label="Weitere Links">
+			<a href={whatsappLink} rel="noopener">WhatsApp</a>
+			{site.instagram && <a href={site.instagram} rel="noopener">Instagram</a>}
+			{site.facebook && <a href={site.facebook} rel="noopener">Facebook</a>}
+			<a href="/hundenahrung">Hundenahrung</a>
+			<a href="/business-chance">Business Chance</a>
+			<a href="/kontakt">Kontakt</a>
+			<a href="/impressum">Impressum</a>
+			<a href="/datenschutz">Datenschutz</a>
+			<a href="/agb">AGB</a>
+		</nav>
+	</div>
+</footer>
+
+<style>
+	footer { border-top: 3px solid var(--gelb); font-size: 0.92rem; }
+	.wrap { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 1.5rem 2rem; padding-block: 2.5rem; }
+	.marke { font-family: var(--serif); font-weight: 700; font-size: 1.15rem; }
+	.copy { margin-top: 0.75rem; color: var(--leise); }
+	nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+	a { text-decoration: none; }
+	a:hover { text-decoration: underline; text-decoration-color: var(--gelb-dunkel); }
+</style>

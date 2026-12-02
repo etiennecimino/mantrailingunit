@@ -1,0 +1,32 @@
+---
+// Allgemeine Nachricht. Netlify Forms, Name "kontakt".
+---
+
+<form class="formular" name="kontakt" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/danke">
+	<input type="hidden" name="form-name" value="kontakt" />
+	<p hidden>
+		<label>Nicht ausfüllen: <input name="bot-field" /></label>
+	</p>
+
+	<div class="zeile">
+		<label>
+			Dein Name
+			<input name="name" required autocomplete="name" />
+		</label>
+		<label>
+			E-Mail
+			<input name="email" type="email" required autocomplete="email" />
+		</label>
+	</div>
+
+	<label>
+		Deine Nachricht
+		<textarea name="nachricht" rows="5" required></textarea>
+	</label>
+
+	<p class="hinweis">
+		Deine Angaben nutze ich nur, um dir zu antworten. Mehr dazu in der <a href="/datenschutz">Datenschutzerklärung</a>.
+	</p>
+
+	<button type="submit" class="knopf">Nachricht senden</button>
+</form>

@@ -1,0 +1,48 @@
+---
+// Zeigt ein Foto. Reihenfolge:
+// 1. bild (aus einem Format, später vom Redaktionssystem gesetzt)
+// 2. echtes Foto mit diesem Namen in src/assets/bilder
+// 3. im Entwurf das Vorschaufoto aus dem PDF (src/assets/vorschau)
+// 4. Platzhalter
+import { Image } from 'astro:assets';
+import Platzhalter from './Platzhalter.astro';
+import { echtesBild, vorschau } from '../data/vorschau';
+
+interface Props {
+	bild?: ImageMetadata;
+	name?: string; // Dateiname ohne .jpg, zum Beispiel 'start'
+	alt: string;
+	platzhalter: string; // Text, wenn noch kein Foto da ist
+	format?: string; // Seitenverhältnis, zum Beispiel '4 / 5'
+	sizes?: string;
+	laden?: 'eager' | 'lazy';
+}
+
+const { bild, name, alt, platzhalter, format = '3 / 2', sizes = '(max-width: 820px) 100vw, 50vw', laden = 'lazy' } = Astro.props;
+const echt = bild ?? echtesBild(name);
+const quelle = echt ?? vorschau(name);
+---
+
+{quelle ? (
+	<figure class="foto" style={`aspect-ratio: ${format}`}>
+		<Image src={quelle} alt={alt} widths={[480, 800, 1200, 1600].filter((b) => b <= quelle.width)} sizes={sizes} loading={laden} />
+		{!echt && <figcaption>Vorschau aus dem PDF</figcaption>}
+	</figure>
+) : (
+	<Platzhalter text={platzhalter} format={format} />
+)}
+
+<style>
+	.foto { position: relative; margin: 0; overflow: hidden; background: var(--sand); }
+	.foto img { width: 100%; height: 100%; object-fit: cover; }
+	figcaption {
+		position: absolute;
+		left: 0.5rem;
+		bottom: 0.5rem;
+		padding: 0.1rem 0.45rem;
+		font-size: 0.72rem;
+		letter-spacing: 0.04em;
+		color: var(--papier);
+		background: rgb(0 0 0 / 0.55);
+	}
+</style>

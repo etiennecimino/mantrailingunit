@@ -1,0 +1,88 @@
+---
+// Anfrage zu einem Format. Netlify Forms, Name "anmeldung". Kein echtes Buchungssystem:
+// Chris bekommt eine Mail und meldet sich mit allen Details.
+import { getCollection } from 'astro:content';
+
+const formate = (await getCollection('formate')).sort((a, b) => a.data.reihenfolge - b.data.reihenfolge);
+---
+
+<form class="formular" name="anmeldung" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/danke" data-anmeldung>
+	<input type="hidden" name="form-name" value="anmeldung" />
+	<p hidden>
+		<label>Nicht ausfüllen: <input name="bot-field" /></label>
+	</p>
+
+	<div class="zeile">
+		<label>
+			Dein Name
+			<input name="name" required autocomplete="name" />
+		</label>
+		<label>
+			E-Mail
+			<input name="email" type="email" required autocomplete="email" />
+		</label>
+	</div>
+
+	<label>
+		<span>Telefon <span class="optional">(optional, für Rückfragen)</span></span>
+		<input name="telefon" type="tel" autocomplete="tel" />
+	</label>
+
+	<div class="zeile">
+		<label>
+			Format
+			<select name="format" required>
+				<option value="">Bitte wählen</option>
+				{formate.map((f) => <option value={f.data.titel} data-id={f.id}>{f.data.titel}</option>)}
+				<option value="Individuelle Buchung für eine Gruppe" data-id="individuell">Individuelle Buchung für eine Gruppe</option>
+				<option value="Four Seasons Trainingspass" data-id="four-seasons">Four Seasons Trainingspass</option>
+				<option value="Jahresmentoring (Kennenlerngespräch)" data-id="mentoring">Jahresmentoring (Kennenlerngespräch)</option>
+			</select>
+		</label>
+		<label>
+			<span>Termin oder Wunschzeitraum <span class="optional">(optional)</span></span>
+			<input name="termin" />
+		</label>
+	</div>
+
+	<div class="zeile">
+		<label>
+			Dein Hund
+			<input name="hund" required placeholder="Name, Rasse, Alter" />
+		</label>
+		<label>
+			Eure Erfahrung
+			<select name="erfahrung" required>
+				<option value="">Bitte wählen</option>
+				<option>Noch nie getrailt</option>
+				<option>Erste Trails gemacht</option>
+				<option>Wir trailen regelmäßig</option>
+			</select>
+		</label>
+	</div>
+
+	<label>
+		<span>Noch etwas, das ich wissen sollte? <span class="optional">(optional)</span></span>
+		<textarea name="nachricht" rows="4"></textarea>
+	</label>
+
+	<p class="hinweis">
+		Das ist noch keine verbindliche Buchung. Ich melde mich mit allen Details bei dir. Deine Angaben nutze ich nur für deine Anfrage, mehr dazu in der <a href="/datenschutz">Datenschutzerklärung</a>. Es gelten meine <a href="/agb">AGB</a>.
+	</p>
+
+	<button type="submit" class="knopf">Anfrage senden</button>
+</form>
+
+<script>
+	// Wählt das Format (und den Termin) vor, wenn jemand über "anfragen" kommt: /mantrailing?format=workshops#anmeldung
+	const form = document.querySelector<HTMLFormElement>('[data-anmeldung]');
+	const params = new URLSearchParams(location.search);
+	if (form) {
+		const id = params.get('format');
+		const option = id ? form.querySelector<HTMLOptionElement>(`option[data-id="${CSS.escape(id)}"]`) : null;
+		if (option) option.selected = true;
+		const termin = params.get('termin');
+		const feld = form.querySelector<HTMLInputElement>('input[name="termin"]');
+		if (termin && feld) feld.value = termin;
+	}
+</script>

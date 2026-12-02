@@ -1,0 +1,77 @@
+---
+// Zahlen, die beim Hineinscrollen hochzählen. Ohne JavaScript stehen einfach die fertigen Zahlen da.
+import Platzhalter from './Platzhalter.astro';
+import { site } from '../data/site';
+
+interface Props {
+	zahlen: { wert?: number; zusatz?: string; text: string }[];
+}
+const zahlen = Astro.props.zahlen.filter((z) => z.wert !== undefined || site.entwurf);
+const schoen = (n: number) => (n >= 1900 && n <= 2100 ? String(n) : n.toLocaleString('de-DE'));
+---
+
+{zahlen.length > 0 && (
+	<ul class="zahlen">
+		{zahlen.map((z) => (
+			<li>
+				{z.wert !== undefined ? (
+					<span class="wert"><span data-zaehlen={z.wert}>{schoen(z.wert)}</span>{z.zusatz}</span>
+				) : (
+					<span class="wert"><Platzhalter text="Zahl von Chris" klein /></span>
+				)}
+				<span class="text">{z.text}</span>
+			</li>
+		))}
+	</ul>
+)}
+
+<script>
+	const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const zaehler = document.querySelectorAll<HTMLElement>('[data-zaehlen]');
+	if (!ruhig && 'IntersectionObserver' in window) {
+		const beobachter = new IntersectionObserver((eintraege) => {
+			eintraege.forEach((e) => {
+				if (!e.isIntersecting) return;
+				const el = e.target as HTMLElement;
+				beobachter.unobserve(el);
+				const ziel = Number(el.dataset.zaehlen);
+				const jahr = ziel >= 1900 && ziel <= 2100;
+				const start = jahr ? ziel - 25 : 0; // Jahreszahlen zählen nur die letzten Jahre hoch
+				const zeigen = (n: number) => (jahr ? String(n) : n.toLocaleString('de-DE'));
+				const dauer = 1400;
+				const t0 = performance.now();
+				const schritt = (t: number) => {
+					const p = Math.min(1, (t - t0) / dauer);
+					const weich = 1 - Math.pow(1 - p, 3);
+					el.textContent = zeigen(Math.round(start + (ziel - start) * weich));
+					if (p < 1) requestAnimationFrame(schritt);
+				};
+				el.textContent = zeigen(start);
+				requestAnimationFrame(schritt);
+			});
+		}, { threshold: 0.6 });
+		zaehler.forEach((el) => beobachter.observe(el));
+	}
+</script>
+
+<style>
+	.zahlen {
+		list-style: none;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 2rem;
+	}
+	li { display: grid; gap: 0.5rem; align-content: start; padding-top: 1rem; border-top: 1px solid var(--tinte); }
+	.wert {
+		font-family: var(--serif);
+		font-weight: 700;
+		font-size: clamp(2.6rem, 5vw, 4rem);
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+	}
+	.text { color: var(--leise); max-width: 18em; }
+	@media (max-width: 820px) { .zahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	/* Kleine Handys (unter 420 px): 34.000+ passte sonst nicht in die Spalte */
+	@media (max-width: 420px) { .zahlen { gap: 1.25rem; } .wert { font-size: min(2.6rem, 10.5vw); } }
+</style>

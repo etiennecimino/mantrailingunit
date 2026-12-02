@@ -1,0 +1,268 @@
+---
+// Das Briefpapier: Kopf, Fuß, Schriften und Farben sind auf jeder Seite gleich.
+import '../styles/fonts.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+
+interface Props {
+	title: string;
+	description?: string;
+	noindex?: boolean; // Seiten, die Google nicht zeigen soll (zum Beispiel /danke)
+}
+
+const { title, description = `${site.name}, ${site.rolle} aus ${site.ort}. ${site.marke} ${site.version}: Mantrailing Workshops, Short Trips und Reisen.`, noindex = false } = Astro.props;
+
+// Vorschau beim Teilen (WhatsApp, Facebook). Braucht volle Adressen, deshalb erst aktiv, wenn in astro.config.mjs die Domain steht.
+const kanonisch = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const teilenBild = Astro.site ? new URL('/teilen.png', Astro.site).href : undefined;
+---
+
+<!doctype html>
+<html lang="de" data-design={site.design}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		{(site.entwurf || noindex) && <meta name="robots" content="noindex" />}
+		{kanonisch && <link rel="canonical" href={kanonisch} />}
+		<meta property="og:type" content="website" />
+		<meta property="og:locale" content="de_DE" />
+		<meta property="og:site_name" content={`${site.marke} ${site.version}`} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		{kanonisch && <meta property="og:url" content={kanonisch} />}
+		{teilenBild && <meta property="og:image" content={teilenBild} />}
+		{teilenBild && <meta property="og:image:width" content="1200" />}
+		{teilenBild && <meta property="og:image:height" content="630" />}
+		{teilenBild && <meta property="og:image:alt" content={`${site.marke} ${site.version}, ${site.slogan}`} />}
+		<meta name="twitter:card" content="summary_large_image" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="preload" href="/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/ibm-plex-serif-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+		<title>{title}</title>
+		<script is:inline>
+			// Vor dem ersten Bild: JavaScript merken und hell oder dunkel aus der letzten Wahl des Besuchers übernehmen, damit nichts flackert.
+			document.documentElement.classList.add('js');
+			try {
+				var gewaehlt = localStorage.getItem('design');
+				if ((gewaehlt === 'hell' || gewaehlt === 'dunkel') && document.documentElement.dataset.design !== 'gemischt') document.documentElement.dataset.design = gewaehlt;
+			} catch (e) {}
+		</script>
+	</head>
+	<body>
+		<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+		{site.entwurf && (
+			<p class="entwurf-banner">Entwurf, Stand {site.stand}. Gestrichelte Flächen sind Platzhalter, Fotos und Texte sind noch nicht freigegeben.</p>
+		)}
+		<Header />
+		<main id="inhalt">
+			<slot />
+		</main>
+		<Footer />
+		<script>
+			// Einblenden beim Scrollen. Ohne JavaScript oder bei „Bewegung reduzieren“ ist alles sofort sichtbar.
+			const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			const ziele = document.querySelectorAll<HTMLElement>(
+				'main section:not(.hero) .rubrik, main section:not(.hero) h2, main .liste > li, main .zahlen > li, main .zwei > article, main section:not(.hero) .foto, main .galerie > *, main .momente > *, main .stimmen > li, main .format .inhalt',
+			);
+			if (!ruhig && 'IntersectionObserver' in window) {
+				const beobachter = new IntersectionObserver((eintraege) => {
+					eintraege.forEach((e) => {
+						if (!e.isIntersecting) return;
+						e.target.classList.add('sichtbar');
+						beobachter.unobserve(e.target);
+					});
+				}, { rootMargin: '0px 0px -8% 0px' });
+				ziele.forEach((el) => {
+					const geschwister = el.parentElement ? Array.from(el.parentElement.children).indexOf(el) : 0;
+					el.style.transitionDelay = `${Math.min(geschwister, 4) * 70}ms`;
+					el.classList.add('einblenden');
+					beobachter.observe(el);
+				});
+			}
+		</script>
+	</body>
+</html>
+
+<style is:global>
+	/* Alle Farben und Schriften an einer Stelle. Übernommen aus Chris' Programm Magazin. */
+	:root {
+		--tinte: #1b1b19;       /* Text, fast Schwarz */
+		--papier: #fdfbf6;      /* Hintergrund, sehr helles Creme (Wunsch von Chris statt Reinweiß) */
+		--sand: #f5f1e6;        /* ruhige Flächen, etwas kräftigeres Creme */
+		--gelb: #ffd51e;        /* Akzent aus dem Magazin, nur als Fläche oder Linie, nie als Textfarbe */
+		--gelb-dunkel: #ebc000;
+		--leise: #57574f;       /* Nebentext */
+		--rubrik: #6b6b63;      /* kleine graue Zeilen über Überschriften */
+		--linie: #e7e1d3;
+		--feldrand: #a9a89f;    /* Rahmen der Formularfelder */
+		--serif: 'IBM Plex Serif', Georgia, serif;
+		--sans: 'IBM Plex Sans', system-ui, sans-serif;
+		--hand: 'Mrs Saint Delafield', cursive;
+		--breite: 74rem;
+		--rand: clamp(1rem, 4vw, 2.5rem);
+	}
+
+	* { box-sizing: border-box; margin: 0; }
+	[hidden] { display: none !important; }
+	html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+	body {
+		font-family: var(--sans);
+		font-size: 1.0625rem;
+		line-height: 1.65;
+		color: var(--tinte);
+		background: var(--papier);
+		text-rendering: optimizeLegibility;
+	}
+	h1, h2, h3 {
+		font-family: var(--serif);
+		font-weight: 700;
+		line-height: 1.06;
+		letter-spacing: -0.015em;
+		text-wrap: balance;
+		/* Lange Wörter (Datenschutzerklärung) am Handy trennen statt über den Rand laufen lassen */
+		overflow-wrap: break-word;
+		hyphens: auto;
+	}
+	h1 { font-size: clamp(2.6rem, 6.4vw, 5rem); }
+	h2 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); }
+	h3 { font-size: clamp(1.3rem, 2vw, 1.55rem); line-height: 1.15; }
+	p { text-wrap: pretty; }
+	strong { font-weight: 700; }
+	img { display: block; max-width: 100%; height: auto; }
+	a { color: inherit; text-decoration-thickness: 2px; text-decoration-color: var(--gelb-dunkel); text-underline-offset: 0.22em; }
+	a:hover { text-decoration-color: var(--tinte); }
+	:focus-visible { outline: 3px solid var(--tinte); outline-offset: 3px; }
+	[id] { scroll-margin-top: 1.5rem; }
+
+	.wrap { max-width: var(--breite); margin-inline: auto; padding-inline: var(--rand); }
+	.abschnitt { padding-block: clamp(3.5rem, 7vw, 5.5rem); }
+	.schmal { max-width: 46rem; margin-inline: auto; padding: clamp(3rem, 7vw, 5rem) var(--rand); }
+	.sand { background: var(--sand); }
+
+	/* Die Zeile in Großbuchstaben unter Überschriften, wie MANTRAILING VERSTEHEN. im Magazin */
+	.oben {
+		font-family: var(--serif);
+		font-weight: 700;
+		font-size: clamp(0.98rem, 1.4vw, 1.15rem);
+		line-height: 1.3;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
+	}
+	/* Gelb hinterlegt wie die 2.0 im Magazin */
+	.markierung {
+		background: var(--gelb);
+		padding: 0 0.12em;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+	}
+	.einleitung { font-size: 1.18rem; line-height: 1.6; max-width: 36em; }
+	.neu {
+		display: inline-block;
+		padding: 0.15rem 0.45rem;
+		font-family: var(--sans);
+		font-size: 0.72rem;
+		font-weight: 700;
+		line-height: 1.3;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		background: var(--gelb);
+		color: var(--tinte);
+	}
+
+	/* Fließtext aus Markdown */
+	.prosa > * + * { margin-top: 1em; }
+	.prosa { max-width: 38em; }
+	.prosa h2, .prosa h3 { margin-top: 1.6em; }
+
+	.knopf {
+		display: inline-block;
+		padding: 0.85rem 1.4rem;
+		font: inherit;
+		font-weight: 700;
+		font-size: 1rem;
+		line-height: 1.2;
+		color: var(--tinte);
+		background: var(--gelb);
+		border: 2px solid var(--gelb);
+		border-radius: 0;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.knopf:hover { background: var(--gelb-dunkel); border-color: var(--gelb-dunkel); }
+	.knopf.rand { background: transparent; border-color: var(--tinte); }
+	.knopf.rand:hover { background: var(--tinte); color: var(--papier); }
+	.aktionen { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: 2rem; }
+	.pfeil { font-weight: 700; text-decoration: none; border-bottom: 3px solid var(--gelb); }
+	.pfeil:hover { border-color: var(--tinte); }
+	.pfeil::after { content: ' →'; }
+
+	/* Alle Formulare sehen gleich aus */
+	.formular { display: grid; gap: 1.1rem; }
+	.formular label { display: grid; gap: 0.35rem; font-size: 0.95rem; font-weight: 700; }
+	.formular .optional { font-weight: 400; color: var(--leise); }
+	.formular input, .formular textarea, .formular select {
+		font: inherit;
+		font-weight: 400;
+		padding: 0.75rem 0.85rem;
+		color: inherit;
+		background: var(--papier);
+		border: 1px solid var(--feldrand);
+		border-radius: 0;
+		width: 100%;
+	}
+	.formular select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--tinte) 50%), linear-gradient(135deg, var(--tinte) 50%, transparent 50%); background-position: right 1.1rem center, right 0.8rem center; background-size: 0.3rem 0.3rem; background-repeat: no-repeat; padding-right: 2.2rem; }
+	.formular input:focus-visible, .formular textarea:focus-visible, .formular select:focus-visible { outline: 3px solid var(--gelb); outline-offset: 0; border-color: var(--tinte); }
+	.formular .zeile { display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem; }
+	.formular .hinweis { font-size: 0.85rem; color: var(--leise); }
+	.formular button { justify-self: start; }
+	@media (max-width: 560px) { .formular .zeile { grid-template-columns: 1fr; } }
+
+	.sr-only {
+		position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+		overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+	}
+	.sprung { position: absolute; left: 1rem; top: -4rem; background: var(--tinte); color: var(--papier); padding: 0.5rem 1rem; z-index: 10; }
+	.sprung:focus { top: 1rem; }
+
+	.entwurf-banner {
+		padding: 0.5rem var(--rand);
+		font-size: 0.85rem;
+		line-height: 1.4;
+		text-align: center;
+		color: var(--papier);
+		background: var(--tinte);
+	}
+
+	/* Einblenden beim Scrollen */
+	.js .einblenden { opacity: 0; transform: translateY(22px); transition: opacity 600ms ease, transform 600ms ease; }
+	.js .einblenden.sichtbar { opacity: 1; transform: none; }
+
+	/* Die gelbe Markierung hat immer dunkle Schrift, auch auf dunklen Flächen */
+	.markierung, .neu { color: #1b1b19; }
+
+	/* Dunkle Variante: einstellen in src/data/site.ts bei design. 'dunkel' färbt die ganze Seite, 'gemischt' nur Abschnitte mit der Klasse dunkel */
+	:root[data-design='dunkel'], .dunkel {
+		--tinte: #f2f1ea;
+		--papier: #151514;
+		--sand: #1f1f1d;
+		--leise: #b9b8ae;
+		--rubrik: #a3a299;
+		--linie: #34342f;
+		--feldrand: #6a6a62;
+		color: var(--tinte);
+		background: var(--papier);
+	}
+	:root[data-design='dunkel'] { color-scheme: dark; }
+	:root[data-design='dunkel'] body { background: var(--papier); }
+	.wrap.dunkel { box-shadow: 0 0 0 100vmax var(--papier); clip-path: inset(0 -100vmax); }
+	.dunkel .knopf, :root[data-design='dunkel'] .knopf { color: #1b1b19; }
+	.dunkel .knopf.rand, :root[data-design='dunkel'] .knopf.rand { color: var(--tinte); }
+	.dunkel .knopf.rand:hover, :root[data-design='dunkel'] .knopf.rand:hover { color: var(--papier); }
+
+	@media (prefers-reduced-motion: reduce) {
+		html { scroll-behavior: auto; }
+		*, *::before, *::after { animation: none !important; transition: none !important; }
+	}
+</style>

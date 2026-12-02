@@ -1,0 +1,55 @@
+---
+// Der Kasten mit Dauer, Preis, Gruppe, Ort, Voraussetzungen und Inklusive.
+// Benutzt von den Formaten auf der Mantrailing Seite und von der Mentoring Seite.
+// Leere Felder: im Entwurf „folgt“, live unsichtbar.
+import Platzhalter from './Platzhalter.astro';
+import { site } from '../data/site';
+
+interface Props {
+	fakten?: {
+		dauer?: string;
+		preis?: string;
+		gruppe?: string;
+		ort?: string;
+		voraussetzungen?: string;
+		inklusive?: string;
+	};
+}
+
+const f = Astro.props.fakten ?? {};
+const liste = [
+	{ name: 'Dauer', wert: f.dauer },
+	{ name: 'Preis', wert: f.preis },
+	{ name: 'Gruppe', wert: f.gruppe },
+	{ name: 'Ort', wert: f.ort },
+	{ name: 'Voraussetzungen', wert: f.voraussetzungen },
+	{ name: 'Inklusive', wert: f.inklusive },
+].filter((x) => x.wert || site.entwurf);
+---
+
+{liste.length > 0 && (
+	<dl class="fakten">
+		{liste.map((x) => (
+			<div>
+				<dt>{x.name}</dt>
+				<dd>{x.wert || <Platzhalter text="folgt" klein />}</dd>
+			</div>
+		))}
+	</dl>
+)}
+
+<style>
+	.fakten {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem 1.5rem;
+		margin-top: 2rem;
+		padding: 1.25rem;
+		background: var(--sand);
+	}
+	dt { font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rubrik); }
+	dd { margin: 0.15rem 0 0; font-weight: 700; line-height: 1.35; }
+	@media (max-width: 560px) {
+		.fakten { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	}
+</style>

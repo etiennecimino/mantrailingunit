@@ -1,0 +1,166 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Rubrik from '../components/Rubrik.astro';
+import ProgrammDownload from '../components/ProgrammDownload.astro';
+import FormatAbschnitt from '../components/FormatAbschnitt.astro';
+import AnmeldeFormular from '../components/AnmeldeFormular.astro';
+import WhatsApp from '../components/WhatsApp.astro';
+import Foto from '../components/Foto.astro';
+import TermineGoogle from '../components/TermineGoogle.astro';
+import { seite } from '../data/seiten';
+import { site } from '../data/site';
+
+const eintrag = await seite('mantrailing');
+const mt = eintrag.data;
+const { Content } = await render(eintrag);
+const formate = (await getCollection('formate')).sort((a, b) => a.data.reihenfolge - b.data.reihenfolge);
+// Acht Wege: die fünf Formate, „Hol mich zu euch“ und die beiden Jahresprogramme auf eigenen Seiten
+// (Mentoring seit 29.11.2026, Four Seasons seit 01.12.2026). Reihenfolge nach Intensität, das Mentoring zum Schluss.
+const fourSeasons = (await seite('four-seasons')).data;
+const mentoring = (await seite('mentoring')).data;
+const nr = (n: number) => String(n).padStart(2, '0');
+---
+
+<Layout title={`Mantrailing: acht Wege | ${site.name}`} description={mt.beschreibung}>
+	<TermineGoogle />
+	<section class="kopf wrap">
+		<Rubrik text={mt.rubrik} />
+		<h1>{mt.titel}</h1>
+		<div class="intro">
+			<div>
+				{mt.einleitung && <p class="einleitung">{mt.einleitung}</p>}
+				<div class="prosa"><Content /></div>
+				<div class="download-zeile"><ProgrammDownload /></div>
+			</div>
+			<Foto name="mantrailing" alt="Ein kleiner Hund läuft fröhlich einen Weg entlang auf die Kamera zu" platzhalter="Foto Mantrailing" format="3 / 2" sizes="(max-width: 900px) 100vw, 45vw" laden="eager" />
+		</div>
+
+		<nav id="formate" class="sprung-formate" aria-label="Die acht Wege">
+			{formate.map((f, i) => (
+				<a href={`#${f.id}`}>
+					<span class="nr">{String(i + 1).padStart(2, '0')}</span>
+					<span>{f.data.titel}</span>
+				</a>
+			))}
+			{mt.individuellTitel && (
+				<a href="#individuell">
+					<span class="nr">{nr(formate.length + 1)}</span>
+					<span>{mt.individuellTitel}</span>
+				</a>
+			)}
+			<a href="/four-seasons">
+				<span class="nr">{nr(formate.length + 2)}</span>
+				<span>Four Seasons</span>
+			</a>
+			<a href="/mentoring">
+				<span class="nr">{nr(formate.length + 3)}</span>
+				<span>Mentoring</span>
+			</a>
+		</nav>
+	</section>
+
+	{formate.map((f, i) => <FormatAbschnitt format={f} nummer={i + 1} termineLeer={mt.termineLeer ?? ''} />)}
+
+	{mt.individuellTitel && (
+		<section id="individuell" class="abschnitt wrap individuell">
+			<Rubrik text={mt.individuellRubrik} nummer={nr(formate.length + 1)} />
+			<div class="individuell-raster">
+				<h2>{mt.individuellTitel}</h2>
+				<div>
+					<p class="einleitung">{mt.individuellText}</p>
+					<div class="aktionen">
+						<a class="knopf" href="?format=individuell#anmeldung">Individuell anfragen</a>
+						<WhatsApp rand />
+					</div>
+				</div>
+			</div>
+		</section>
+	)}
+
+	<section id="four-seasons" class="abschnitt wrap individuell">
+		<Rubrik text={fourSeasons.kurzOben} nummer={nr(formate.length + 2)} />
+		<div class="individuell-raster">
+			<h2>{fourSeasons.titel}<span class="neu">Neu</span></h2>
+			<div>
+				<p class="einleitung">{fourSeasons.kurz}</p>
+				<div class="aktionen">
+					<a class="knopf" href="/four-seasons">Mehr zum Trainingspass</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section id="mentoring" class="abschnitt wrap individuell">
+		<Rubrik text={mentoring.kurzOben} nummer={nr(formate.length + 3)} />
+		<div class="individuell-raster">
+			<h2>Mentoring<span class="neu">Neu</span></h2>
+			<div>
+				<p class="einleitung">{mentoring.kurz}</p>
+				<div class="aktionen">
+					<a class="knopf" href="/mentoring">Mehr zum Mentoring</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section id="anmeldung" class="abschnitt sand">
+		<div class="wrap raster">
+			<div>
+				<Rubrik text="Anmeldung" />
+				<h2>{mt.formularTitel}</h2>
+				<p class="text">{mt.formularText}</p>
+				<p class="text direkt">Lieber direkt?</p>
+				<WhatsApp rand />
+			</div>
+			<AnmeldeFormular />
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.kopf { padding-top: clamp(2.5rem, 6vw, 4.5rem); }
+	h1 { max-width: 16ch; hyphens: manual; }
+	.intro { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 3rem; margin-top: 1.75rem; }
+	.intro .prosa { margin-top: 1.25rem; color: var(--leise); }
+
+	.sprung-formate {
+		display: grid;
+		grid-template-columns: repeat(8, minmax(0, 1fr));
+		margin-top: clamp(2.5rem, 5vw, 3.5rem);
+		border-top: 1px solid var(--tinte);
+		border-bottom: 1px solid var(--tinte);
+	}
+	.sprung-formate a {
+		display: grid;
+		gap: 0.15rem;
+		padding: 0.9rem 0.9rem;
+		font-family: var(--serif);
+		font-weight: 700;
+		line-height: 1.2;
+		text-decoration: none;
+		border-left: 1px solid var(--linie);
+	}
+	.sprung-formate a:first-child { border-left: 0; }
+	.sprung-formate a:hover { background: var(--gelb); color: #1b1b19; }
+	.nr { font-family: var(--sans); font-weight: 400; font-size: 0.78rem; color: var(--rubrik); }
+
+	.download-zeile { margin-top: 1.25rem; }
+	.individuell h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+	.individuell-raster { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1rem clamp(2rem, 5vw, 4.5rem); align-items: start; }
+	.individuell .aktionen { margin-top: 1.5rem; }
+	.raster { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+	.text { margin-top: 1.25rem; max-width: 30em; }
+	.direkt { margin-bottom: 0.75rem; font-weight: 700; }
+
+	@media (max-width: 480px) {
+		h1 { hyphens: auto; }
+	}
+	@media (max-width: 900px) {
+		.intro, .raster, .individuell-raster { grid-template-columns: 1fr; }
+		.sprung-formate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.sprung-formate a { border-left: 0; border-top: 1px solid var(--linie); }
+		.sprung-formate a:nth-child(-n + 2) { border-top: 0; }
+		.sprung-formate a:nth-child(even) { border-left: 1px solid var(--linie); }
+	}
+</style>

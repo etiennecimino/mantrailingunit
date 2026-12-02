@@ -1,0 +1,43 @@
+---
+// Zeigt im Entwurf eine gestrichelte Fläche für fehlende Inhalte. Ist site.entwurf false, erscheint nichts.
+import { site } from '../data/site';
+
+interface Props {
+	text: string;
+	format?: string; // Seitenverhältnis, zum Beispiel '4 / 5'
+	klein?: boolean; // für einzelne Angaben in einer Zeile
+}
+
+const { text, format, klein = false } = Astro.props;
+---
+
+{site.entwurf && (
+	klein ? (
+		<span class="platzhalter klein">{text}</span>
+	) : (
+		<div class="platzhalter" style={format ? `aspect-ratio: ${format}` : undefined}>
+			<span>{text}</span>
+		</div>
+	)
+)}
+
+<style>
+	.platzhalter {
+		display: grid;
+		place-items: center;
+		padding: 1.5rem;
+		text-align: center;
+		font-size: 0.95rem;
+		line-height: 1.5;
+		color: var(--leise);
+		border: 2px dashed #b9b39a;
+		background: color-mix(in srgb, var(--gelb) 9%, transparent);
+	}
+	.platzhalter > span { max-width: 26ch; }
+	.platzhalter.klein {
+		display: inline;
+		padding: 0.05rem 0.4rem;
+		font-size: 0.85rem;
+		border-width: 1px;
+	}
+</style>

@@ -1,0 +1,43 @@
+---
+// Ein Punkt pro Wort unter dem Wörterbuch: zeigt, wo man ist, und springt per Klick zu einem Wort.
+// Player Knöpfe (zurück, Pause, weiter) waren Chris zu unruhig, deshalb nur Punkte (24.11.2026).
+interface Props {
+	woerter: string[];
+}
+const { woerter } = Astro.props;
+---
+
+<div class="steuerung" data-steuerung data-wechsel-halt role="group" aria-label="Worte">
+	{woerter.map((w, i) => (
+		<button type="button" class:list={['punkt', { aktiv: i === 0 }]} data-gehe={i} aria-label={w}></button>
+	))}
+</div>
+
+<script>
+	const box = document.querySelector<HTMLElement>('[data-steuerung]');
+	if (box) {
+		const punkte = [...box.querySelectorAll<HTMLButtonElement>('[data-gehe]')];
+		punkte.forEach((p) => p.addEventListener('click', () => document.dispatchEvent(new CustomEvent('wechselwort-steuern', { detail: { aktion: 'gehe', i: Number(p.dataset.gehe) } }))));
+		document.addEventListener('wechselwort-status', (ev) => {
+			const d = (ev as CustomEvent<{ i: number }>).detail;
+			punkte.forEach((p, n) => {
+				p.classList.toggle('aktiv', n === d.i);
+				if (n === d.i) p.setAttribute('aria-current', 'true');
+				else p.removeAttribute('aria-current');
+			});
+		});
+	}
+</script>
+
+<style>
+	.steuerung { display: flex; flex-wrap: wrap; gap: 0.1rem; margin-top: 1.2rem; margin-left: -0.5rem; }
+	/* Der Punkt ist klein, die Klickfläche groß genug für Finger */
+	.punkt { position: relative; width: 1.5rem; height: 2.5rem; padding: 0; border: 0; background: none; cursor: pointer; }
+	.punkt::after {
+		content: ''; position: absolute; left: 50%; top: 50%; width: 0.5rem; height: 0.5rem; translate: -50% -50%;
+		border-radius: 50%; background: var(--linie); transition: background 200ms ease, width 200ms ease;
+	}
+	.punkt:hover::after { background: var(--leise); }
+	.punkt.aktiv::after { width: 1.1rem; border-radius: 0.25rem; background: var(--gelb); }
+	@media (prefers-reduced-motion: reduce) { .punkt::after { transition: none; } }
+</style>

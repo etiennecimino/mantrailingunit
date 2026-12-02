@@ -1,0 +1,391 @@
+# Redaktionssystem (Decap CMS) für Chris, erreichbar unter /admin
+#
+# LOGIN: Decap Turbo (kostenlos für eine Seite und eine Person, Chris braucht kein GitHub Konto).
+# Zum Livegang den Abschnitt backend umstellen, die fertigen Zeilen stehen direkt darunter als Kommentar.
+# Bis dahin nur auf deinem PC testbar, Änderungen landen direkt in deinen Dateien:
+#   1. Terminal: npm run dev
+#   2. zweites Terminal: npx decap-server
+#   3. im Browser: http://localhost:4321/admin/index.html (online später www.mantrailingunit.de/admin/)
+#
+# WICHTIG für Chris: Jedes Speichern ist eine Veröffentlichung, Netlify baut die Seite neu (15 Credits).
+# Im kostenlosen Netlify Tarif (300 Credits) sind das etwa 20 pro Monat. Änderungen also sammeln.
+# Hochgeladene Fotos landen im Original im Repo, und das Repo ist ab dem Livegang öffentlich.
+# Fotos deshalb vorher als Foto (nicht als Dokument) per WhatsApp an sich selbst schicken, das entfernt
+# den Handy Standort. Auf der Seite selbst erscheinen nur verkleinerte Kopien ohne Kameradaten.
+
+backend:
+  name: github
+  repo: etiennecimino/chris-boysen
+  branch: main
+  commit_messages:
+    create: 'Neu: {{collection}} {{slug}}'
+    update: 'Geändert: {{collection}} {{slug}}'
+    delete: 'Gelöscht: {{collection}} {{slug}}'
+    uploadMedia: 'Bild hochgeladen: {{path}}'
+    deleteMedia: 'Bild gelöscht: {{path}}'
+
+# ZUM LIVEGANG (Decap Turbo): oben nur die Zeilen name und repo ersetzen, so dass es heißt
+#   name: turbo-github
+#   turbo_site_id: HIER-DIE-SITE-ID   (steht in Decap Turbo im Reiter Overview der Seite)
+#   branch: main
+# commit_messages bleiben stehen, local_backend auch (gilt nur auf deinem PC).
+
+local_backend: true
+locale: de
+
+# Bilder liegen in src/assets/bilder. In den Texten steht der Weg relativ zur Datei,
+# so wie Astro ihn braucht (../../assets/bilder/name.jpg).
+media_folder: src/assets/bilder
+public_folder: ../../assets/bilder
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: '-'
+
+collections:
+  # ------------------------------------------------------------------ Termine
+  - name: termine
+    label: Termine
+    label_singular: Termin
+    description: >-
+      Reisen, Workshops und Kurse mit Datum. Vergangene Termine verschwinden von selbst von der Seite.
+      Der Termin „Beispielort“ ist nur eine Vorlage und erscheint nicht auf der fertigen Seite.
+    folder: src/content/termine
+    create: true
+    delete: true
+    slug: "{{fields.von | date('YYYY-MM')}}-{{fields.format}}-{{fields.ort}}"
+    summary: "{{fields.von | date('DD.MM.YYYY')}} · {{fields.hinweis | default('ohne Titel')}} · {{fields.ort}}"
+    sortable_fields: ['von', 'ort']
+    editor: { preview: false }
+    fields:
+      - label: Format
+        name: format
+        widget: relation
+        collection: formate
+        value_field: '{{slug}}'
+        search_fields: ['titel']
+        display_fields: ['titel']
+      - label: Titel des Termins
+        name: hinweis
+        widget: string
+        required: false
+        hint: Steht groß in der Terminliste, zum Beispiel „Trail zwischen den Meeren“. Leer lassen, dann steht dort der Name des Formats.
+      - label: Ort
+        name: ort
+        widget: string
+        hint: Zum Beispiel „Oberstdorf und Umgebung“.
+      - label: Erster Tag
+        name: von
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: DD.MM.YYYY
+        time_format: false
+        picker_utc: true
+      - label: Letzter Tag
+        name: bis
+        widget: datetime
+        format: YYYY-MM-DD
+        date_format: DD.MM.YYYY
+        time_format: false
+        picker_utc: true
+        default: ''
+        required: false
+        hint: Leer lassen, wenn der Termin nur einen Tag dauert.
+      - label: Uhrzeit
+        name: zeit
+        widget: string
+        required: false
+        hint: Zum Beispiel „10 bis 17 Uhr“. Darf leer bleiben.
+      - label: Inklusive (Schlagwort)
+        name: besonderheit
+        widget: string
+        required: false
+        hint: Was diese Reise besonders macht, kurz. Erscheint beim Termin als „Inklusive …“, zum Beispiel „In- und Outdoortraining“.
+      - label: Plätze (Anzahl Teams)
+        name: teams
+        widget: number
+        value_type: int
+        min: 1
+        required: false
+      - label: Preis
+        name: preis
+        widget: string
+        required: false
+        hint: Immer mit MwSt., zum Beispiel „449 € pro Team inkl. MwSt.“.
+      - label: Buchungsstand
+        name: plaetze
+        widget: select
+        default: frei
+        options:
+          - { label: Plätze frei, value: frei }
+          - { label: Nur noch wenige Plätze, value: wenige }
+          - { label: Ausgebucht, value: ausgebucht }
+      - { name: beispiel, widget: hidden, default: false }
+
+  # ------------------------------------------------------------------ Formate
+  - name: formate
+    label: Formate
+    label_singular: Format
+    description: Die fünf Formate auf der Seite Mantrailing. Neue Formate legt Etienne an.
+    folder: src/content/formate
+    create: false
+    delete: false
+    summary: '{{fields.reihenfolge}}. {{fields.titel}}'
+    sortable_fields: ['reihenfolge', 'titel']
+    editor: { preview: false }
+    fields:
+      - { label: Name, name: titel, widget: string }
+      - { label: Kleine Zeile darüber, name: edition, widget: string, hint: Zum Beispiel „Für Einsteiger“ oder „Zwei Tage“. }
+      - { label: Reihenfolge, name: reihenfolge, widget: number, value_type: int, min: 1, hint: 1 steht ganz oben. }
+      - { label: Als neu markieren, name: neu, widget: boolean, default: false, required: false }
+      - { label: Kurzbeschreibung, name: kurz, widget: text, hint: Ein Satz für die Übersicht auf der Startseite. }
+      - { label: Leitsatz, name: oben, widget: string }
+      - { label: Untertitel, name: untertitel, widget: string, required: false }
+      - { label: Text auf dem Knopf, name: knopf, widget: string, required: false, hint: Leer lassen, dann steht dort „Name anfragen“. }
+      - label: Foto
+        name: bild
+        widget: image
+        required: false
+        choose_url: false
+        hint: Kein Logo und keine Personen, die nicht gezeigt werden möchten.
+      - { label: Bildbeschreibung, name: bildAlt, widget: string, required: false, hint: 'Was ist auf dem Foto zu sehen? Für Blinde und für Google.' }
+      - label: Bildformat
+        name: bildFormat
+        widget: select
+        default: quer
+        options:
+          - { label: Quer, value: quer }
+          - { label: Hochkant, value: hoch }
+          - { label: Panorama (sehr breit), value: panorama }
+      - label: Fakten
+        name: fakten
+        widget: object
+        collapsed: false
+        fields:
+          - { label: Dauer, name: dauer, widget: string, required: false }
+          - { label: Preis, name: preis, widget: string, required: false, hint: Immer mit MwSt. }
+          - { label: Gruppengröße, name: gruppe, widget: string, required: false }
+          - { label: Ort, name: ort, widget: string, required: false }
+          - { label: Voraussetzungen, name: voraussetzungen, widget: string, required: false }
+          - { label: Inklusive, name: inklusive, widget: string, required: false }
+      - { label: Text, name: body, widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list], editor_components: [] }
+
+  # ------------------------------------------------------------------ Seiten
+  - name: seiten
+    label: Seiten
+    label_singular: Seite
+    description: Die Texte der einzelnen Seiten. „Beschreibung für Google“ erscheint in den Suchergebnissen.
+    editor: { preview: false }
+    files:
+      - name: start
+        label: Startseite
+        file: src/content/seiten/start.md
+        fields:
+          - { label: Marke, name: titel, widget: string }
+          - { label: Gelb markierter Zusatz, name: markierung, widget: string, required: false }
+          - { label: Gelbe Zeile ganz oben, name: rubrik, widget: string, required: false }
+          - { label: Leitsatz unter der Überschrift, name: oben, widget: string, required: false }
+          - { label: Einleitung, name: einleitung, widget: text, required: false, hint: Leerzeile zwischen zwei Absätzen. }
+          - { label: Anfang der großen Überschrift, name: wechselVorne, widget: string, required: false, hint: Zum Beispiel „Mantrailing ist“. Danach wechseln die Worte. }
+          - label: Wechselnde Worte
+            name: wechsel
+            widget: list
+            required: false
+            summary: '{{fields.wort}}'
+            hint: Kurze Worte passen am besten. Die Wörterbuch Erklärung erscheint erst, wenn Etienne sie einschaltet.
+            fields:
+              - { label: Wort, name: wort, widget: string }
+              - { label: Silben, name: silben, widget: string, required: false, hint: Zum Beispiel Neu·gier }
+              - { label: Wortart, name: art, widget: string, required: false, hint: Zum Beispiel Substantiv, Femininum · die }
+              - { label: Erklärung, name: erklaerung, widget: text, required: false }
+          - { label: Überschrift Galerie, name: galerieTitel, widget: string, required: false }
+          - label: Galerie
+            name: galerie
+            widget: list
+            required: false
+            max: 6
+            summary: '{{fields.alt}}'
+            hint: Bis zu sechs Fotos.
+            fields:
+              - { label: Foto, name: bild, widget: image, choose_url: false }
+              - { label: Bildbeschreibung, name: alt, widget: string, hint: 'Was ist auf dem Foto zu sehen?' }
+          - { label: Überschrift Stimmen, name: stimmenTitel, widget: string, required: false }
+          - label: Stimmen von Teilnehmern
+            name: stimmen
+            widget: list
+            required: false
+            summary: '{{fields.name}}'
+            hint: Nur echte Texte. Die Reihenfolge hier ist die Reihenfolge auf der Seite.
+            fields:
+              - { label: Text, name: text, widget: text }
+              - { label: Vorname, name: name, widget: string, required: false }
+              - { label: Zusatz, name: rolle, widget: string, required: false, hint: Zum Beispiel „Trailurlaub“. }
+              - { label: Foto, name: bild, widget: image, required: false, choose_url: false }
+          - { label: Überschrift Geschichte, name: geschichteTitel, widget: string, required: false }
+          - { label: Kurztext Geschichte, name: geschichteText, widget: text, required: false }
+          - { label: Überschrift Zahlen, name: zahlenTitel, widget: string, required: false }
+          - { label: Fußnote unter den Zahlen, name: zahlenHinweis, widget: string, required: false }
+          - label: Zahlen
+            name: zahlen
+            widget: list
+            required: false
+            summary: '{{fields.wert}}{{fields.zusatz}} {{fields.text}}'
+            fields:
+              - { label: Zahl, name: wert, widget: number, value_type: int, required: false }
+              - { label: Zeichen dahinter, name: zusatz, widget: string, required: false, hint: Zum Beispiel + }
+              - { label: Text, name: text, widget: string }
+          - label: Programm als PDF
+            name: programmPdf
+            widget: file
+            required: false
+            choose_url: false
+            media_folder: /public/downloads
+            public_folder: /downloads
+            hint: Das Magazin zum Herunterladen. Erscheint auf der Startseite unter den Wegen und auf der Mantrailing Seite. Am besten kleiner als 3 MB.
+          - { label: Text für den Download, name: programmPdfText, widget: string, required: false, hint: 'Zum Beispiel „Programm 2027 als PDF“' }
+          - &google { label: Beschreibung für Google, name: beschreibung, widget: text, hint: Ein bis zwei Sätze. }
+
+      - name: mantrailing
+        label: Mantrailing
+        file: src/content/seiten/mantrailing.md
+        fields:
+          - &titel { label: Überschrift, name: titel, widget: string }
+          - &rubrik { label: Kleine Zeile darüber, name: rubrik, widget: string, required: false }
+          - &einleitung { label: Einleitung, name: einleitung, widget: text, required: false }
+          - &kurz { label: Kurztext für die Startseite, name: kurz, widget: text, required: false }
+          - { label: Text, wenn keine Termine da sind, name: termineLeer, widget: text, required: false }
+          - { label: Überschrift Gruppenbuchung, name: individuellTitel, widget: string, required: false }
+          - { label: Kleine Zeile Gruppenbuchung, name: individuellRubrik, widget: string, required: false }
+          - { label: Text Gruppenbuchung, name: individuellText, widget: text, required: false }
+          - &formularTitel { label: Überschrift Formular, name: formularTitel, widget: string, required: false }
+          - &formularText { label: Text Formular, name: formularText, widget: text, required: false }
+          - *google
+          - &text { label: Text, name: body, widget: markdown, required: false, buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list], editor_components: [] }
+
+      - name: mentoring
+        label: Mentoring
+        file: src/content/seiten/mentoring.md
+        fields: &programm
+          - *titel
+          - { label: Kleine Zeile darüber, name: rubrik, widget: string, required: false }
+          - { label: Leitsatz unter der Überschrift, name: oben, widget: string, required: false }
+          - { label: Kurztext für Startseite und Mantrailing Seite, name: kurz, widget: text, required: false, hint: Ein Satz. }
+          - { label: Kleine Zeile über dem Kurztext, name: kurzOben, widget: string, required: false, hint: 'Zum Beispiel „Ein Jahr, vier Module“' }
+          - { label: Einleitung, name: einleitung, widget: text, required: false, hint: Leerzeile zwischen zwei Absätzen. }
+          - { label: Beschreibung des Fotos, name: bildAlt, widget: string, required: false, hint: Für Menschen, die das Foto nicht sehen können. }
+          - label: Kasten
+            name: fakten
+            widget: object
+            collapsed: false
+            fields:
+              - { label: Dauer, name: dauer, widget: string, required: false }
+              - { label: Preis, name: preis, widget: string, required: false, hint: 'Zum Beispiel „Auf Anfrage“' }
+              - { label: Gruppengröße, name: gruppe, widget: string, required: false }
+              - { label: Ort, name: ort, widget: string, required: false }
+              - { label: Voraussetzungen, name: voraussetzungen, widget: string, required: false }
+              - { label: Inklusive, name: inklusive, widget: string, required: false }
+          - label: Abschnitte
+            name: abschnitte
+            widget: list
+            summary: '{{fields.titel}}'
+            hint: Überschrift links, Text rechts. Leerzeile zwischen zwei Absätzen, Zeilen mit „- “ am Anfang werden zur Liste, ein Absatz in **zwei Sternchen** wird fett.
+            fields:
+              - { label: Überschrift, name: titel, widget: string }
+              - { label: Text, name: text, widget: text }
+          - { label: Überschrift Termine, name: termineTitel, widget: string, required: false }
+          - label: Module
+            name: module
+            widget: list
+            summary: '{{fields.titel}}'
+            fields:
+              - { label: Name, name: titel, widget: string, hint: 'Zum Beispiel „Modul 01“' }
+              - { label: Erster Tag, name: von, widget: datetime, format: YYYY-MM-DD, date_format: DD.MM.YYYY, time_format: false, picker_utc: true }
+              - { label: Letzter Tag, name: bis, widget: datetime, format: YYYY-MM-DD, date_format: DD.MM.YYYY, time_format: false, picker_utc: true, required: false }
+              - { label: Ort, name: ort, widget: string, required: false, hint: Erscheint neben den Wochentagen. }
+          - label: Abschnitte nach den Terminen
+            name: abschluss
+            widget: list
+            summary: '{{fields.titel}}'
+            hint: Stehen unter den Terminen, direkt über dem Knopf. Ein Absatz in **zwei Sternchen** wird fett.
+            fields:
+              - { label: Überschrift, name: titel, widget: string }
+              - { label: Text, name: text, widget: text }
+          - { label: Text auf dem Knopf unten, name: knopf, widget: string, required: false }
+          - { label: Text auf dem Knopf oben (kurz), name: knopfKurz, widget: string, required: false }
+          - { label: Link zur Terminbuchung (meetergo), name: buchungLink, widget: string, required: false }
+          - *google
+
+      - name: four-seasons
+        label: Four Seasons Trainingspass
+        file: src/content/seiten/four-seasons.md
+        fields: *programm
+
+      - name: ueber-mich
+        label: Über mich
+        file: src/content/seiten/ueber-mich.md
+        fields:
+          - *titel
+          - *rubrik
+          - &oben { label: Leitsatz unter der Überschrift, name: oben, widget: string, required: false }
+          - *kurz
+          - *google
+          - *text
+
+      - name: geschichte
+        label: Geschichte
+        file: src/content/seiten/geschichte.md
+        fields:
+          - *titel
+          - *rubrik
+          - *oben
+          - *google
+          - *text
+          - { label: Überschrift Kasten unter der Geschichte, name: exkursTitel, widget: string, required: false, hint: 'Zum Beispiel „Warum eigentlich Schwarz-Gelb?“' }
+          - { label: Text Kasten, name: exkursText, widget: text, required: false, hint: Leerzeile zwischen zwei Absätzen. }
+
+      - name: hundenahrung
+        label: Hundenahrung
+        file: src/content/seiten/hundenahrung.md
+        fields:
+          - *titel
+          - *rubrik
+          - *einleitung
+          - *kurz
+          - *google
+          - *text
+
+      - name: business-chance
+        label: Business Chance
+        file: src/content/seiten/business-chance.md
+        fields:
+          - *titel
+          - *rubrik
+          - *einleitung
+          - *kurz
+          - *formularTitel
+          - *formularText
+          - *google
+          - *text
+
+      - name: agb
+        label: AGB
+        file: src/content/seiten/agb.md
+        fields:
+          - *titel
+          - { label: Stand, name: stand, widget: string, required: false, hint: Zum Beispiel „16. November 2026“. }
+          - *google
+          - *text
+
+      - name: kontakt
+        label: Kontakt
+        file: src/content/seiten/kontakt.md
+        fields:
+          - *titel
+          - *rubrik
+          - *oben
+          - *einleitung
+          - *kurz
+          - *formularTitel
+          - *formularText
+          - *google

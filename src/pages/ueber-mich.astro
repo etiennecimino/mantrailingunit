@@ -1,0 +1,70 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Rubrik from '../components/Rubrik.astro';
+import Foto from '../components/Foto.astro';
+import Unterschrift from '../components/Unterschrift.astro';
+import WhatsApp from '../components/WhatsApp.astro';
+import { seite } from '../data/seiten';
+import { site } from '../data/site';
+
+const eintrag = await seite('ueber-mich');
+const um = eintrag.data;
+const { Content } = await render(eintrag);
+---
+
+<Layout title={`Über mich | ${site.name}`} description={um.beschreibung}>
+	<section class="wrap oben-abschnitt">
+		<Rubrik text={um.rubrik} />
+		<div class="raster">
+			<div class="bild">
+				<Foto name="chris" alt="Chris kommt lachend mit seinem Hund Clooney an der Leine über einen Hafenkai in Kappeln" platzhalter="Porträt von Chris" format="4 / 5" sizes="(max-width: 900px) 100vw, 40vw" laden="eager" />
+			</div>
+			<div class="text">
+				<h1>{um.titel}</h1>
+				{um.oben && <p class="oben">{um.oben}</p>}
+				<div class="prosa"><Content /></div>
+				<Unterschrift />
+			</div>
+		</div>
+	</section>
+
+	<section class="abschnitt wrap">
+		<div class="drei">
+			<Foto name="chris-1" alt="Chris geht mit Clooney über einen Kai, vor ihnen liegt ein grünes Segelschiff" platzhalter="Foto" format="3 / 2" sizes="(max-width: 900px) 100vw, 33vw" />
+			<Foto name="chris-2" alt="Chris wischt Clooney behutsam mit einem Taschentuch über das Gesicht, Clooney hat die Augen geschlossen" platzhalter="Foto" format="3 / 2" sizes="(max-width: 900px) 100vw, 33vw" />
+			<Foto name="chris-3" alt="Porträt von Clooney vor schwarzem Hintergrund, Chris' Hand liegt auf seinem Kopf" platzhalter="Foto" format="3 / 2" sizes="(max-width: 900px) 100vw, 33vw" />
+		</div>
+	</section>
+
+	<section class="abschnitt wrap anfang">
+		<p class="anfang-link">Wie alles mit Phil und Clooney begann und warum die Mantrailing Unit 2027 zurückkehrt: <a class="pfeil" href="/geschichte">Back to the Roots</a></p>
+	</section>
+
+	<section class="abschnitt sand">
+		<div class="wrap weiter">
+			<h2>Lust auf einen Trail?</h2>
+			<div class="aktionen">
+				<a class="knopf" href="/mantrailing">Alle Wege ansehen</a>
+				<WhatsApp rand />
+			</div>
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.oben-abschnitt { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(4rem, 8vw, 6rem); }
+	.raster { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+	.text .oben { margin-top: 1rem; }
+	.text .prosa { margin-top: 1.75rem; }
+	.drei { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+	.anfang-link { font-family: var(--serif); font-weight: 700; font-size: 1.25rem; max-width: 40em; }
+	.weiter { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem 2rem; }
+	.weiter .aktionen { margin-top: 0; }
+
+	@media (max-width: 900px) {
+		.raster { grid-template-columns: 1fr; }
+		.bild { max-width: 22rem; }
+		.drei { grid-template-columns: 1fr; }
+	}
+</style>

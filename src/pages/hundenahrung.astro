@@ -1,0 +1,76 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Rubrik from '../components/Rubrik.astro';
+import Platzhalter from '../components/Platzhalter.astro';
+import Foto from '../components/Foto.astro';
+import WhatsApp from '../components/WhatsApp.astro';
+import { seite } from '../data/seiten';
+import { site } from '../data/site';
+
+const eintrag = await seite('hundenahrung');
+const hn = eintrag.data;
+const { Content } = await render(eintrag);
+const bc = (await seite('business-chance')).data;
+---
+
+<Layout title={`${hn.titel} | ${site.name}`} description={hn.beschreibung}>
+	<section class="wrap kopf">
+		<Rubrik text={hn.rubrik} />
+		<h1>{hn.titel}</h1>
+		<div class="raster">
+			<div>
+				{hn.einleitung && <p class="einleitung">{hn.einleitung}</p>}
+				<div class="prosa"><Content /></div>
+				<div class="aktionen">
+					{site.shopLink ? (
+						<a class="knopf" href={site.shopLink} rel="noopener">Zum Partnershop{site.partner && ` von ${site.partner}`}</a>
+					) : (
+						<Platzhalter text="Link zum Partnershop" klein />
+					)}
+					<WhatsApp text="Frag mich auf WhatsApp" rand />
+				</div>
+				<p class="hinweis">Transparent gesagt: Ich bin Partner{site.partner && ` von ${site.partner}`}. Der Partnershop ist eine Seite meines Partnerunternehmens, dort gelten dessen Bedingungen und Datenschutzhinweise.</p>
+			</div>
+			<Foto name="hundenahrung" alt="Ein Hund streckt am Tisch die Zunge nach einer Schale mit Futter aus" platzhalter="Foto Hundenahrung" format="3 / 2" sizes="(max-width: 900px) 100vw, 40vw" laden="eager" />
+		</div>
+	</section>
+
+	<section class="abschnitt wrap">
+		<Rubrik text="Frisch und natürlich" />
+		<div class="galerie">
+			<Foto name="hundenahrung-1" alt="Frische Zutaten von oben: Fleisch, Kürbis, Gemüse und Kräuter in Schalen" platzhalter="Foto" format="4 / 5" sizes="(max-width: 700px) 50vw, 25vw" />
+			<Foto name="hundenahrung-2" alt="Schalen mit Futter, Möhren, Kartoffeln und Kräutern auf einem Holzbrett" platzhalter="Foto" format="4 / 5" sizes="(max-width: 700px) 50vw, 25vw" />
+			<Foto name="hundenahrung-3" alt="Eine Schale Kürbispüree mit Äpfeln, Möhren und Saaten" platzhalter="Foto" format="4 / 5" sizes="(max-width: 700px) 50vw, 25vw" />
+			<Foto name="hundenahrung-4" alt="Eine Schale mit Futterpellets auf einem Holztisch" platzhalter="Foto" format="4 / 5" sizes="(max-width: 700px) 50vw, 25vw" />
+		</div>
+	</section>
+
+	<section class="abschnitt sand">
+		<div class="wrap teaser">
+			<div>
+				<Rubrik text={bc.rubrik} />
+				<h2>{bc.titel}</h2>
+				<p class="einleitung">{bc.kurz}</p>
+			</div>
+			<a class="knopf" href="/business-chance">Infogespräch anfragen</a>
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.kopf { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(3rem, 6vw, 5rem); }
+	.raster { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; margin-top: 1.75rem; }
+	.prosa:not(:empty) { margin-top: 1.25rem; }
+	.hinweis { margin-top: 1.25rem; font-size: 0.85rem; color: var(--leise); max-width: 36em; }
+	.galerie { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+	.text-fehlt { margin-top: 2rem; max-width: 38em; }
+	.teaser { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem 3rem; align-items: end; }
+	.teaser .einleitung { margin-top: 1rem; }
+
+	@media (max-width: 900px) {
+		.raster, .teaser { grid-template-columns: 1fr; }
+		.galerie { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.teaser .knopf { justify-self: start; }
+	}
+</style>

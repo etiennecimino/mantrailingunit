@@ -1,0 +1,94 @@
+---
+import { site } from '../data/site';
+
+// Hundenahrung und Business Chance stehen seit 27.11.2026 im Fuß (Wunsch von Chris), Mentoring seit 29.11.2026 im Menü.
+const menue = [
+	{ href: '/mantrailing', text: 'Mantrailing' },
+	{ href: '/mentoring', text: 'Mentoring' },
+	{ href: '/ueber-mich', text: 'Über mich' },
+	{ href: '/geschichte', text: 'Geschichte' },
+	{ href: '/kontakt', text: 'Kontakt' },
+];
+
+const pfad = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+
+<header class:list={['wrap', { dunkel: site.design === 'gemischt' }]}>
+	<a href="/" class="marke">
+		<span class="name">{site.name}</span>
+		<span class="zusatz">{site.marke} <span class="markierung">{site.version}</span></span>
+	</a>
+	<nav aria-label="Hauptmenü">
+		{menue.map((m) => (
+			<a href={m.href} aria-current={pfad === m.href ? 'page' : undefined}>{m.text}</a>
+		))}
+	</nav>
+	{site.design !== 'gemischt' && (
+		<button type="button" class="design-knopf" aria-pressed={site.design === 'dunkel' ? 'true' : 'false'} title="Hell oder dunkel">
+			<span class="sr-only">Dunkles Design</span>
+			<svg class="mond" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>
+			<svg class="sonne" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></svg>
+		</button>
+	)}
+</header>
+
+<script>
+	// Hell oder dunkel umschalten. Die Wahl merkt sich der Browser des Besuchers.
+	const knopf = document.querySelector<HTMLButtonElement>('.design-knopf');
+	const html = document.documentElement;
+	const zeigen = () => knopf?.setAttribute('aria-pressed', html.dataset.design === 'dunkel' ? 'true' : 'false');
+	zeigen();
+	knopf?.addEventListener('click', () => {
+		const neu = html.dataset.design === 'dunkel' ? 'hell' : 'dunkel';
+		html.dataset.design = neu;
+		try { localStorage.setItem('design', neu); } catch {}
+		zeigen();
+	});
+</script>
+
+<style>
+	header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem 2rem;
+		padding-block: 1.25rem;
+		border-bottom: 1px solid var(--linie);
+	}
+	.marke { display: grid; text-decoration: none; line-height: 1.15; }
+	.name { font-family: var(--serif); font-weight: 700; font-size: 1.4rem; letter-spacing: -0.01em; }
+	.zusatz { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rubrik); }
+	.zusatz .markierung { color: #1b1b19; }
+
+	nav { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; font-size: 0.98rem; }
+	nav a { text-decoration: none; padding-block: 0.25rem; border-bottom: 3px solid transparent; }
+	nav a:hover { border-color: var(--gelb); }
+	nav a[aria-current='page'] { border-color: var(--gelb); font-weight: 700; }
+
+	header { position: relative; }
+	.design-knopf {
+		display: grid; place-items: center;
+		width: 2.5rem; height: 2.5rem; flex: none;
+		color: inherit; background: transparent;
+		border: 1px solid var(--linie); border-radius: 50%;
+		cursor: pointer;
+	}
+	.design-knopf:hover { border-color: var(--gelb); }
+	.design-knopf svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+	.design-knopf .sonne { display: none; }
+	:global(:root[data-design='dunkel']) .design-knopf .sonne { display: block; stroke: var(--gelb); }
+	:global(:root[data-design='dunkel']) .design-knopf .mond { display: none; }
+
+	@media (max-width: 860px) {
+		header { flex-direction: column; align-items: flex-start; }
+		.design-knopf { position: absolute; top: 1.25rem; right: var(--rand); }
+		nav { gap: 0.25rem 1.1rem; }
+	}
+	/* Am Handy passen fünf Punkte nicht in eine Zeile. Drei oben, zwei unten sieht ordentlicher aus als ein einzelnes Wort in der zweiten Zeile. */
+	@media (max-width: 560px) {
+		nav { display: grid; grid-template-columns: repeat(3, max-content); gap: 0.2rem 1.25rem; }
+	}
+	@media (max-width: 360px) {
+		nav { gap: 0.2rem 0.9rem; font-size: 0.92rem; }
+	}
+</style>

@@ -1,0 +1,14 @@
+---
+import { site } from '../data/site';
+---
+
+<p class="unterschrift">
+	<span class="zusatz">{site.grussZusatz}</span>
+	<span class="hand">{site.gruss}</span>
+</p>
+
+<style>
+	.unterschrift { display: grid; justify-items: start; gap: 0.1rem; margin-top: 1.5rem; }
+	.hand { font-family: var(--hand); font-size: 3.4rem; line-height: 1; transform: rotate(-4deg); }
+	.zusatz { font-family: var(--serif); font-weight: 700; font-size: 1.05rem; }
+</style>

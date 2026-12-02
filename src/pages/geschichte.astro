@@ -1,0 +1,90 @@
+---
+// Die Geschichte der Mantrailing Unit, Text von Chris. Fotos stehen rechts neben dem Text und bleiben beim Scrollen stehen.
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Rubrik from '../components/Rubrik.astro';
+import { Image } from 'astro:assets';
+import Foto from '../components/Foto.astro';
+import logoAlt from '../assets/bilder/logo-alt.png';
+import WhatsApp from '../components/WhatsApp.astro';
+import { seite } from '../data/seiten';
+import { site } from '../data/site';
+
+const eintrag = await seite('geschichte');
+const g = eintrag.data;
+const { Content } = await render(eintrag);
+---
+
+<Layout title={`${g.titel}: die Geschichte der Mantrailing Unit | ${site.name}`} description={g.beschreibung}>
+	<section class="wrap kopf">
+		<Rubrik text={g.rubrik} />
+		<h1>{g.titel}</h1>
+		{g.oben && <p class="oben">{g.oben}</p>}
+	</section>
+
+	<section class="wrap raster">
+		<div class="prosa geschichte">
+			<Content /><p class="gruss">Chris &amp; Woody</p>
+			{g.exkursTitel && g.exkursText && (
+				<section class="exkurs dunkel" aria-labelledby="exkurs-titel">
+					<h2 id="exkurs-titel">{g.exkursTitel}</h2>
+					{g.exkursText.split(/\n\s*\n/).map((absatz) => <p>{absatz}</p>)}
+				</section>
+			)}
+		</div>
+		<div class="bilder">
+			<figure>
+				<Foto name="phil" alt="Phil, ein Coonhound mit grauer Schnauze, steht im Sonnenlicht im Wald" platzhalter="Foto von Phil" format="4 / 5" sizes="(max-width: 900px) 100vw, 35vw" />
+				<figcaption>Phil. Mit ihm begann 2009 alles.</figcaption>
+			</figure>
+			<figure>
+				<Foto name="clooney-welpe" alt="Ein altes Foto: der junge Chris kniet neben Clooney als Welpe, Clooney schnuppert an seinen Händen" platzhalter="Clooney als Welpe" format="3 / 2" sizes="(max-width: 900px) 100vw, 35vw" />
+				<figcaption>Clooney als Welpe. Fast 16 Jahre an meiner Seite.</figcaption>
+			</figure>
+			<figure>
+				<Foto name="woody" alt="Woody, ein brauner Bracco Italiano mit langen Ohren, im Profil" platzhalter="Foto von Woody" format="4 / 5" sizes="(max-width: 900px) 100vw, 35vw" />
+				<figcaption>Woody. Heute an meiner Seite.</figcaption>
+			</figure>
+			<figure class="logo">
+				<Image src={logoAlt} alt="Das alte Logo der Mantrailing Unit: ein gelber Spürhund im Geschirr, Umschrift Mantrailingunit Personensuche, Wir machen aus Hunden Helden" width={320} />
+				<figcaption>Das alte Logo, geprägt von Phil.</figcaption>
+			</figure>
+		</div>
+	</section>
+
+	<section class="abschnitt sand">
+		<div class="wrap weiter">
+			<h2>Erlebe es selbst</h2>
+			<div class="aktionen">
+				<a class="knopf" href="/mantrailing">Alle Wege ansehen</a>
+				<WhatsApp rand />
+			</div>
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.kopf { padding-top: clamp(2.5rem, 6vw, 4.5rem); }
+	.oben { margin-top: 1rem; font-family: var(--serif); font-weight: 700; font-size: clamp(1.3rem, 2.4vw, 1.8rem); }
+	.raster { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; padding-block: clamp(2rem, 4vw, 3rem) clamp(4rem, 8vw, 6rem); }
+	.geschichte { font-size: 1.08rem; }
+	.geschichte :global(h2) { font-size: clamp(1.7rem, 3.2vw, 2.4rem); margin-top: 1.8em; }
+	.geschichte :global(.jahr) { margin-top: 2.6em; margin-bottom: -0.4em; font-family: var(--serif); font-weight: 700; font-size: 1rem; letter-spacing: 0.08em; }
+	.geschichte :global(.jahr) + :global(h2) { margin-top: 0.3em; }
+	.geschichte :global(.jahr)::before { content: ''; display: inline-block; width: 2.2rem; height: 3px; margin-right: 0.7rem; vertical-align: middle; background: var(--gelb); }
+	.gruss { margin-top: 2rem; font-family: var(--hand); font-size: 3rem; line-height: 1.1; transform: rotate(-3deg); transform-origin: left; }
+	/* Kasten wie das Absperrband, von dem der Text erzählt: schwarz mit gelb-schwarzem Streifen */
+	.exkurs { background-color: var(--sand); margin-top: 3.5rem; padding: clamp(1.5rem, 3.5vw, 2.5rem); padding-top: calc(clamp(1.5rem, 3.5vw, 2.5rem) + 14px); background-image: repeating-linear-gradient(-45deg, var(--gelb) 0 14px, #151514 14px 28px); background-size: 100% 14px; background-repeat: no-repeat; }
+	.exkurs h2 { margin-top: 0 !important; color: var(--gelb); }
+	.exkurs p { margin-top: 1em; }
+	.bilder { position: sticky; top: 1.5rem; display: grid; gap: 1.75rem; }
+	figure { margin: 0; }
+	.logo :global(img) { width: min(100%, 13rem); height: auto; }
+	figcaption { margin-top: 0.5rem; font-size: 0.85rem; color: var(--leise); }
+	.weiter { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem 2rem; }
+	.weiter .aktionen { margin-top: 0; }
+	@media (max-width: 900px) {
+		.raster { grid-template-columns: 1fr; }
+		.bilder { position: static; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+	}
+</style>

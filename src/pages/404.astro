@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site } from '../data/site';
+---
+
+<Layout title={`Seite nicht gefunden | ${site.name}`}>
+	<div class="schmal">
+		<h1>Hier endet die Spur.</h1>
+		<p>Diese Seite gibt es nicht. Vielleicht hat sich ein Tippfehler in der Adresse eingeschlichen.</p>
+		<p><a class="knopf" href="/">Zur Startseite</a></p>
+	</div>
+</Layout>
+
+<style>
+	h1 { margin-bottom: 1.25rem; }
+	p { margin-bottom: 1.5rem; }
+</style>

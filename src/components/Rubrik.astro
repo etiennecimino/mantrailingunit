@@ -1,0 +1,31 @@
+---
+// Die gelbe Linie mit der kleinen grauen Zeile darunter, wie oben auf jeder Magazinseite.
+interface Props {
+	text?: string;
+	nummer?: string; // zum Beispiel '03'
+}
+
+const { text, nummer } = Astro.props;
+---
+
+<p class="rubrik">
+	<span>{text}</span>
+	{nummer && <span class="nummer">{nummer}</span>}
+</p>
+
+<style>
+	.rubrik {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-top: 0.55rem;
+		margin-bottom: clamp(1rem, 2.5vw, 1.75rem);
+		border-top: 3px solid var(--gelb);
+		font-size: 0.78rem;
+		line-height: 1.4;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--rubrik);
+	}
+	.nummer { font-variant-numeric: tabular-nums; color: var(--tinte); }
+</style>

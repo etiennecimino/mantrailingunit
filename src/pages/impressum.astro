@@ -1,0 +1,69 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Rechtstext from '../components/Rechtstext.astro';
+import Platzhalter from '../components/Platzhalter.astro';
+import { site } from '../data/site';
+
+const k = site.kontakt;
+---
+
+<Layout title={`Impressum | ${site.name}`}>
+	<Rechtstext>
+		<h1>Impressum</h1>
+
+		<h2>Angaben gemäß § 5 DDG</h2>
+		<p>
+			{site.inhaber}<br />
+			{site.rolle}<br />
+			{k.strasse}<br />
+			{k.plz} {k.ort}
+		</p>
+
+		<h2>Kontakt</h2>
+		<p>
+			Telefon: <a href={`tel:${k.telefon.replaceAll(' ', '')}`}>{k.telefon}</a><br />
+			E-Mail: {k.email ? <a href={`mailto:${k.email}`}>{k.email}</a> : <Platzhalter text="E-Mail Adresse fehlt" klein />}
+		</p>
+
+		{site.erlaubnis ? (
+			<>
+				<h2>Erlaubnis und Aufsichtsbehörde</h2>
+				<p>{site.erlaubnis}</p>
+			</>
+		) : (
+			site.entwurf && (
+				<>
+					<h2>Erlaubnis und Aufsichtsbehörde</h2>
+					<p><Platzhalter text="Erlaubnis nach § 11 TierSchG und ausstellende Behörde, mit Chris klären" klein /></p>
+				</>
+			)
+		)}
+
+		{site.umsatzsteuer ? (
+			<>
+				<h2>Umsatzsteuer</h2>
+				<p>{site.umsatzsteuer}</p>
+			</>
+		) : (
+			site.entwurf && (
+				<>
+					<h2>Umsatzsteuer</h2>
+					<p><Platzhalter text="Kleinunternehmer oder Umsatzsteuer ID, mit Chris klären" klein /></p>
+				</>
+			)
+		)}
+
+		<h2>Bildnachweis</h2>
+		<p>
+			{site.bildnachweis.map((b, i) => (
+				<>
+					{b.link ? <a href={b.link}>{b.name}</a> : b.name} ({b.was}){i < site.bildnachweis.length - 1 && <br />}
+				</>
+			))}
+		</p>
+		{site.entwurf && site.bildnachweisOffen && <p><Platzhalter text={site.bildnachweisOffen} klein /></p>}
+
+		<h2>Verbraucherstreitbeilegung</h2>
+		<p>Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+	</Rechtstext>
+</Layout>

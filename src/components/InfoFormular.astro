@@ -1,0 +1,37 @@
+---
+// Anfrage für ein Infogespräch zur Business Chance. Netlify Forms, Name "infogespraech".
+---
+
+<form class="formular" name="infogespraech" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/danke">
+	<input type="hidden" name="form-name" value="infogespraech" />
+	<p hidden>
+		<label>Nicht ausfüllen: <input name="bot-field" /></label>
+	</p>
+
+	<label>
+		Dein Name
+		<input name="name" required autocomplete="name" />
+	</label>
+
+	<div class="zeile">
+		<label>
+			E-Mail
+			<input name="email" type="email" required autocomplete="email" />
+		</label>
+		<label>
+			<span>Telefon <span class="optional">(optional)</span></span>
+			<input name="telefon" type="tel" autocomplete="tel" />
+		</label>
+	</div>
+
+	<label>
+		<span>Wann passt dir ein Gespräch, und was interessiert dich? <span class="optional">(optional)</span></span>
+		<textarea name="nachricht" rows="4"></textarea>
+	</label>
+
+	<p class="hinweis">
+		Deine Angaben nutze ich nur, um mit dir einen Termin zu finden. Mehr dazu in der <a href="/datenschutz">Datenschutzerklärung</a>.
+	</p>
+
+	<button type="submit" class="knopf">Infogespräch anfragen</button>
+</form>

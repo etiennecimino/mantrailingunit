@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Unterschrift from '../components/Unterschrift.astro';
+import { site } from '../data/site';
+---
+
+<Layout title={`Danke | ${site.name}`} noindex>
+	<div class="schmal">
+		<h1>Danke für deine Nachricht!</h1>
+		<p>Ich melde mich so schnell wie möglich bei dir. Wenn es eilig ist, schreib mir gern auf WhatsApp.</p>
+		<Unterschrift />
+		<p class="zurueck"><a class="pfeil" href="/">Zurück zur Startseite</a></p>
+	</div>
+</Layout>
+
+<style>
+	h1 { margin-bottom: 1.25rem; }
+	.zurueck { margin-top: 2rem; }
+</style>

@@ -1,0 +1,278 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Rubrik from '../components/Rubrik.astro';
+import Foto from '../components/Foto.astro';
+import FormatListe from '../components/FormatListe.astro';
+import ProgrammDownload from '../components/ProgrammDownload.astro';
+import TerminListe from '../components/TerminListe.astro';
+import Unterschrift from '../components/Unterschrift.astro';
+import WhatsApp from '../components/WhatsApp.astro';
+import WechselWort from '../components/WechselWort.astro';
+import Woerterbuch from '../components/Woerterbuch.astro';
+import WortSteuerung from '../components/WortSteuerung.astro';
+import Zahlen from '../components/Zahlen.astro';
+import Momente from '../components/Momente.astro';
+import Stimmen from '../components/Stimmen.astro';
+import { seite } from '../data/seiten';
+import { kommendeTermine } from '../data/termine';
+import { site } from '../data/site';
+
+const start = (await seite('start')).data;
+// Wechselnde Worte, jeweils mit optionaler Wörterbuch Erklärung
+const worte = (start.wechsel ?? []).map((w) => (typeof w === 'string' ? { wort: w } : w));
+const mitWoerterbuch = site.woerterbuch && worte.some((w) => w.erklaerung);
+const buehne = mitWoerterbuch && site.startBuehne;
+const mt = (await seite('mantrailing')).data;
+const um = (await seite('ueber-mich')).data;
+const hn = (await seite('hundenahrung')).data;
+const bc = (await seite('business-chance')).data;
+const ko = (await seite('kontakt')).data;
+const alleTermine = await kommendeTermine();
+// Startseite: nur die nächsten drei Termine, alle anderen auf der Mantrailing Seite (Wunsch von Chris, 27.11.2026).
+// Beispieltermin nur zeigen, solange es keine echten gibt.
+const echte = alleTermine.filter((t) => !t.data.beispiel);
+const termine = (echte.length > 0 ? echte : alleTermine).slice(0, 3);
+---
+
+<Layout title={`${site.marke} ${site.version} | ${site.name}, Mantrailing aus ${site.ort}`} description={start.beschreibung}>
+	{buehne && (
+		<section class="buehne">
+			<div class="wrap buehne-innen">
+				{start.rubrik && <p class="label">{start.rubrik}</p>}
+				<p class="marke">{start.titel} {start.markierung && <span class="markierung">{start.markierung}</span>}</p>
+				<h1 class="wechsel-titel" data-wechsel-halt>{start.wechselVorne} <span class="zeile"><WechselWort woerter={worte.map((w) => w.wort)} takt={6000} /></span></h1>
+				<Woerterbuch eintraege={worte} />
+				<WortSteuerung woerter={worte.map((w) => w.wort)} />
+			</div>
+			<a class="runter" href="#willkommen" aria-label="Weiter zur Seite">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" /></svg>
+			</a>
+		</section>
+		<script is:inline>
+			// Bühne genau so hoch, dass sie mit Kopfzeile den ersten Bildschirm füllt und der Pfeil sichtbar ist
+			(function () {
+				var b = document.querySelector('.buehne');
+				if (b) document.documentElement.style.setProperty('--kopf', Math.round(b.getBoundingClientRect().top + window.scrollY) + 'px');
+			})();
+		</script>
+	)}
+	<section id="willkommen" class:list={['hero', 'wrap', { dunkel: site.design === 'gemischt' }]}>
+		<div class="text">
+			{!buehne && start.rubrik && <p class="label">{start.rubrik}</p>}
+			{buehne ? null : worte.length > 0 ? (
+				<>
+					<p class="marke">{start.titel} {start.markierung && <span class="markierung">{start.markierung}</span>}</p>
+					{/* Mit Wörterbuch wechselt das Wort langsamer, sonst schafft niemand die Erklärung */}
+					<h1 class="wechsel-titel" data-wechsel-halt>{start.wechselVorne} <span class="zeile"><WechselWort woerter={worte.map((w) => w.wort)} takt={mitWoerterbuch ? 6000 : 2400} /></span></h1>
+					{mitWoerterbuch && <Woerterbuch eintraege={worte} />}
+				</>
+			) : (
+				<h1>{start.titel} {start.markierung && <span class="markierung">{start.markierung}</span>}</h1>
+			)}
+			{start.oben && (buehne ? <h2 class="slogan gross">{start.oben}</h2> : <p class="slogan">{start.oben}</p>)}
+			{start.einleitung && <div class="einleitung hero-text">{start.einleitung.split(/\n\s*\n/).map((absatz) => <p>{absatz}</p>)}</div>}
+			<div class="aktionen">
+				<a class="knopf" href="/mantrailing">Dein Format finden</a>
+				<WhatsApp rand />
+			</div>
+		</div>
+		<div class="bild">
+			<Foto name="start" alt="Ein Hund an der Schleppleine läuft auf einem Steg direkt auf die Kamera zu, dahinter blauer Himmel" platzhalter="Titelfoto, hochkant" format="4 / 5" sizes="(max-width: 900px) 100vw, 40vw" laden="eager" />
+		</div>
+	</section>
+
+	<section class:list={['abschnitt', 'wrap', 'formate', { dunkel: site.design === 'gemischt' }]}>
+		<Rubrik text={mt.rubrik} />
+		<div class="kopf">
+			<h2>{mt.titel}</h2>
+			<p class="einleitung">{mt.kurz}</p>
+		</div>
+		<FormatListe />
+		<div class="download-zeile"><ProgrammDownload /></div>
+	</section>
+
+	<section class="abschnitt sand">
+		<div class="wrap">
+			<Rubrik text="Termine" />
+			<h2 class="zeile-kopf">Nächste Termine</h2>
+			<TerminListe termine={termine} leer={mt.termineLeer ?? ''} mitFormat>
+				<a class="knopf" href="/mantrailing#formate">Alle Termine</a>
+			</TerminListe>
+		</div>
+	</section>
+
+	{start.geschichteTitel && (
+		<section class="abschnitt wrap geschichte">
+			<div class="text">
+				<Rubrik text="Eine Geschichte, die 2009 begann" />
+				<h2>{start.geschichteTitel}</h2>
+				<p class="einleitung">{start.geschichteText}</p>
+				<p class="weiter"><a class="pfeil" href="/geschichte">Die ganze Geschichte</a></p>
+			</div>
+			<div class="bild">
+				<Foto name="clooney-welpe" alt="Ein altes Foto: der junge Chris kniet neben Clooney als Welpe, Clooney schnuppert an seinen Händen" platzhalter="Altes Foto" format="3 / 2" sizes="(max-width: 900px) 100vw, 45vw" />
+			</div>
+		</section>
+	)}
+
+	<section class="abschnitt wrap gedanke">
+		<div class="bild">
+			<Foto name="chris" alt="Chris kommt lachend mit seinem Hund Clooney an der Leine über einen Hafenkai in Kappeln" platzhalter="Porträt von Chris" format="4 / 5" sizes="(max-width: 900px) 100vw, 40vw" />
+		</div>
+		<div class="text">
+			<Rubrik text={um.rubrik} />
+			<h2>{um.titel}</h2>
+			{um.oben && <p class="oben">{um.oben}</p>}
+			<p class="einleitung">{um.kurz}</p>
+			<Unterschrift />
+			<p class="weiter"><a class="pfeil" href="/ueber-mich">Mehr über mich</a></p>
+		</div>
+	</section>
+
+	{((start.galerie ?? []).length > 0 || site.entwurf) && (
+		<section class="abschnitt wrap">
+			<Rubrik text={start.galerieTitel} />
+			<Momente fotos={start.galerie ?? []} />
+		</section>
+	)}
+
+	{((start.stimmen ?? []).length > 0 || site.entwurf) && (
+		<section class="abschnitt sand">
+			<div class="wrap">
+				<Rubrik text={start.stimmenTitel} />
+				<Stimmen stimmen={start.stimmen ?? []} />
+			</div>
+		</section>
+	)}
+
+	{start.zahlen && start.zahlen.length > 0 && (
+		<section class="abschnitt">
+			<div class="wrap">
+				<Rubrik text={start.zahlenTitel} />
+				<Zahlen zahlen={start.zahlen} />
+				{start.zahlenHinweis && <p class="zahlen-hinweis">{start.zahlenHinweis}</p>}
+			</div>
+		</section>
+	)}
+
+	<section class="abschnitt wrap standbein">
+		<Rubrik text={hn.rubrik} />
+		<div class="zwei">
+			<article>
+				<h3>{hn.titel}</h3>
+				<p>{hn.kurz}</p>
+				<a class="pfeil" href="/hundenahrung">Mehr erfahren</a>
+			</article>
+			<article>
+				<h3>{bc.titel}</h3>
+				<p>{bc.kurz}</p>
+				<a class="pfeil" href="/business-chance">Infogespräch anfragen</a>
+			</article>
+		</div>
+	</section>
+
+	<section class="abschnitt wrap abschluss">
+		<Rubrik text={ko.rubrik} />
+		<div class="raster">
+			<div class="text">
+				<h2>{ko.titel}</h2>
+				{ko.oben && <p class="oben">{ko.oben}</p>}
+				<p class="einleitung">{ko.kurz}</p>
+				<div class="aktionen">
+					<WhatsApp />
+					<a class="pfeil" href="/kontakt">Alle Kontaktwege</a>
+				</div>
+			</div>
+			<Foto name="naechster-trail" alt="Ein Hund liegt entspannt auf der Straße neben Handschuhen, Geschirr und Schleppleine" platzhalter="Stimmungsfoto: Hund nach dem Trail" format="3 / 2" />
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.hero {
+		display: grid;
+		grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+		gap: clamp(2rem, 5vw, 4.5rem);
+		align-items: center;
+		padding-block: clamp(2.5rem, 6vw, 5rem);
+	}
+	.label {
+		display: inline-block;
+		margin-bottom: 1rem;
+		padding: 0.2rem 0.55rem;
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: #1b1b19;
+		background: var(--gelb);
+	}
+	h1 { font-size: clamp(3rem, 8.2vw, 6.6rem); line-height: 1.04; letter-spacing: -0.025em; }
+	h1 .markierung { display: inline-block; line-height: 0.9; padding: 0.04em 0.1em 0.08em; }
+	/* Marke klein über dem Titel, das wechselnde Wort groß (Wunsch von Chris, 11.11.2026) */
+	.marke { font-family: var(--serif); font-weight: 700; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.1; letter-spacing: -0.01em; }
+	/* 2.0 neben der Marke ohne Gelb, ruhiger (Wunsch von Chris, 24.11.2026). Gelb bleibt nur die Zeile darüber. */
+	.marke .markierung { background: none; color: inherit; padding: 0; }
+	.wechsel-titel { margin-top: 0.9rem; font-size: clamp(2.7rem, 5.6vw, 4.9rem); line-height: 1.06; }
+	.wechsel-titel .zeile { display: block; min-height: 1.15em; }
+	.wechsel-titel :global(.wort) {
+		/* Hell: Wort gelb hinterlegt wie das 2.0, damit es auch auf Creme so knallt wie auf Schwarz (Wunsch von Chris, 12.11.2026) */
+		padding: 0 0.12em 0.04em;
+		margin-left: -0.12em;
+		color: #1b1b19;
+		background: var(--gelb);
+		border-bottom: 0;
+	}
+	:global(:root[data-design='dunkel']) .wechsel-titel :global(.wort) { color: var(--gelb); background: none; }
+	.slogan { margin-top: 1.1rem; font-family: var(--serif); font-weight: 700; font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.2; }
+	.hero .einleitung { margin-top: 1.4rem; }
+
+	/* Bühne: nur Wort und Wörterbuch auf dem ersten Bildschirm, dunkel wie Chris' Status Folien */
+	.buehne { position: relative; display: grid; align-items: center; min-height: calc(100svh - var(--kopf, 5.5rem)); padding-block: 2.5rem 5rem; }
+	.buehne .wechsel-titel { font-size: clamp(2.9rem, 7vw, 6.2rem); }
+	/* Bühne folgt dem Hell/Dunkel Knopf (Wunsch von Chris, 23.11.2026): dunkel gelbes Wort, hell gelb hinterlegt wie im Rest der Seite */
+	.buehne :global(.woerterbuch) { max-width: 40rem; }
+	@media (min-width: 900px) { .buehne :global(.woerterbuch .text) { font-size: 1.3rem; } .buehne :global(.woerterbuch .kopf) { font-size: 1.05rem; } }
+	.runter { position: absolute; left: 50%; bottom: 1.25rem; translate: -50% 0; display: grid; place-items: center; width: 3rem; height: 3rem; color: var(--tinte); animation: wippen 2.2s ease-in-out infinite; }
+	.runter svg { width: 2rem; height: 2rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+	@keyframes wippen { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(0.45rem); } }
+	@media (prefers-reduced-motion: reduce) { .runter { animation: none; } }
+	:global(:root[data-design='dunkel']) .runter { color: var(--gelb); }
+	/* Am Handy steht die Marke schon im Kopf, so passen Wort, Erklärung und Knöpfe eher auf den ersten Bildschirm */
+	@media (max-width: 600px) { .buehne .marke { display: none; } .buehne { padding-block: 1.75rem 4.5rem; } }
+	.slogan.gross { margin-top: 0; font-size: clamp(2rem, 4.2vw, 3.3rem); line-height: 1.1; }
+	.hero-text p + p { margin-top: 0.8em; }
+
+	.formate .kopf { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 1rem 3rem; align-items: end; margin-bottom: clamp(2rem, 4vw, 3rem); }
+	.formate .einleitung { color: var(--leise); }
+	.download-zeile { margin-top: 1.5rem; }
+
+	.zeile-kopf { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem; }
+
+	.zahlen-hinweis { margin-top: 1.5rem; font-size: 0.85rem; color: var(--leise); }
+	.geschichte { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+	.geschichte .einleitung { margin-top: 1.25rem; }
+	.gedanke { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+	.gedanke .oben { margin-top: 1rem; }
+	.gedanke .einleitung { margin-top: 1.25rem; }
+	.weiter { margin-top: 1.5rem; }
+
+	.zwei { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+	.zwei article { display: grid; gap: 0.9rem; align-content: start; padding: clamp(1.5rem, 3vw, 2.5rem); background: var(--sand); }
+	.zwei h3 { font-size: clamp(1.6rem, 2.8vw, 2.2rem); }
+	.zwei p { max-width: 32em; }
+	.zwei .pfeil { justify-self: start; }
+
+	.abschluss .raster { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+	.abschluss .oben { margin-top: 1rem; }
+	.abschluss .einleitung { margin-top: 1.25rem; }
+
+	@media (max-width: 900px) {
+		.hero, .gedanke, .geschichte, .abschluss .raster, .formate .kopf { grid-template-columns: 1fr; }
+		.hero .bild { max-width: 26rem; }
+		.gedanke .bild { max-width: 22rem; }
+	}
+	@media (max-width: 680px) {
+		.zwei { grid-template-columns: 1fr; }
+	}
+</style>

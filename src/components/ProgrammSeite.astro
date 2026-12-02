@@ -1,0 +1,183 @@
+---
+// Vorlage für die Jahresprogramme (Jahresmentoring, Four Seasons Trainingspass): Foto, Einleitung, Kasten,
+// Textabschnitte (Überschrift links, Text rechts), Modultermine, Abschluss mit Knopf zur Terminbuchung.
+// Alle Texte stehen in src/content/seiten/<id>.md und sind im Redaktionssystem bearbeitbar.
+import Layout from '../layouts/Layout.astro';
+import Rubrik from './Rubrik.astro';
+import Foto from './Foto.astro';
+import Fakten from './Fakten.astro';
+import WhatsApp from './WhatsApp.astro';
+import { seite } from '../data/seiten';
+import { site } from '../data/site';
+import { datumText } from '../data/termine';
+
+interface Props {
+	id: string; // Name der Datei in src/content/seiten, z. B. mentoring
+	bild: string; // Name des Fotos in src/assets/bilder ohne .jpg
+}
+const { id, bild } = Astro.props;
+const m = (await seite(id)).data;
+
+// Text in Absätze teilen (Leerzeile), ein Block aus Zeilen mit „- “ wird zur Liste
+// Ein Absatz, der ganz in **…** steht, wird fett (z. B. der Preis)
+type Block = { liste: false; text: string; fett?: boolean } | { liste: true; punkte: string[] };
+function bloecke(text = ''): Block[] {
+	return text
+		.split(/\n\s*\n/)
+		.map((b) => b.trim())
+		.filter(Boolean)
+		.map((b) => {
+			const zeilen = b.split('\n').map((z) => z.trim());
+			return zeilen.every((z) => z.startsWith('- '))
+				? { liste: true as const, punkte: zeilen.map((z) => z.slice(2)) }
+				: /^\*\*(.+)\*\*$/.test(zeilen.join(' '))
+					? { liste: false as const, text: zeilen.join(' ').slice(2, -2), fett: true }
+					: { liste: false as const, text: zeilen.join(' ') };
+		});
+}
+
+// Titel im Browser Tab: Rubrik nur anhängen, wenn sie nicht schon im Titel steckt
+// ("Jahresmentoring 2027" statt "Jahresmentoring 2027: Mentoring")
+const seitenTitel = m.rubrik && !m.titel.toLowerCase().includes(m.rubrik.toLowerCase()) ? `${m.titel}: ${m.rubrik}` : m.titel;
+
+const wochentag = new Intl.DateTimeFormat('de-DE', { weekday: 'long', timeZone: 'UTC' });
+const tage = (von: Date, bis?: Date) => (bis ? `${wochentag.format(von)} bis ${wochentag.format(bis)}` : wochentag.format(von));
+const knopf = m.knopf ?? 'Gespräch buchen';
+const knopfKurz = m.knopfKurz ?? knopf;
+---
+
+<Layout title={`${seitenTitel} | ${site.name}`} description={m.beschreibung}>
+	<section class="wrap kopf">
+		<Rubrik text={m.rubrik} />
+		<h1>{m.titel}</h1>
+		{m.oben && <p class="oben">{m.oben}</p>}
+		<div class="raster">
+			<div>
+				<div class="bild">
+					<Foto name={bild} alt={m.bildAlt ?? ''} platzhalter={`Foto ${m.titel}`} format="3 / 2" sizes="(max-width: 900px) 100vw, 40vw" laden="eager" />
+				</div>
+			</div>
+			<div>
+				<div class="prosa">
+					{bloecke(m.einleitung).map((b) => (b.liste ? <ul>{b.punkte.map((p) => <li>{p}</li>)}</ul> : <p class:list={{ fett: b.fett }}>{b.text}</p>))}
+				</div>
+				<Fakten fakten={m.fakten} />
+				{m.buchungLink && (
+					<div class="aktionen">
+						<a class="knopf rand" href={m.buchungLink} target="_blank" rel="noopener">{knopfKurz}</a>
+					</div>
+				)}
+			</div>
+		</div>
+	</section>
+
+	{m.abschnitte && m.abschnitte.length > 0 && (
+		<section class="wrap abschnitte">
+			{m.abschnitte.map((a) => (
+				<article class="teil">
+					<h2>{a.titel}</h2>
+					<div class="prosa">
+						{bloecke(a.text).map((b) => (b.liste ? <ul>{b.punkte.map((p) => <li>{p}</li>)}</ul> : <p class:list={{ fett: b.fett }}>{b.text}</p>))}
+					</div>
+				</article>
+			))}
+		</section>
+	)}
+
+	{m.module && m.module.length > 0 && (
+		<section class="wrap module" aria-labelledby="termine-titel">
+			<div class="teil">
+			<h2 id="termine-titel">{m.termineTitel ?? 'Termine'}</h2>
+			<ul>
+				{m.module.map((modul) => (
+					<li>
+						<span class="datum">{datumText(modul.von, modul.bis)}</span>
+						<span class="was">
+							<strong class="titel">{modul.titel}</strong>
+							<span class="tage">{[tage(modul.von, modul.bis), modul.ort].filter(Boolean).join(' · ')}</span>
+						</span>
+					</li>
+				))}
+			</ul>
+			</div>
+		</section>
+	)}
+
+	<section id="anfrage" class="abschnitt sand schluss">
+		<div class="wrap">
+			{(m.abschluss ?? []).map((a) => (
+				<article class="teil">
+					<h2>{a.titel}</h2>
+					<div class="prosa">
+						{bloecke(a.text).map((b) => (b.liste ? <ul>{b.punkte.map((p) => <li>{p}</li>)}</ul> : <p class:list={{ fett: b.fett }}>{b.text}</p>))}
+					</div>
+				</article>
+			))}
+			<div class="teil knopf-zeile">
+				<span></span>
+				<div class="abschluss-knoepfe">
+					{m.buchungLink && <a class="knopf" href={m.buchungLink} target="_blank" rel="noopener">{knopf}</a>}
+					<WhatsApp rand />
+				</div>
+			</div>
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.kopf { padding-top: clamp(2.5rem, 6vw, 4.5rem); padding-bottom: clamp(2.5rem, 5vw, 4rem); }
+	.raster {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+		gap: clamp(2rem, 5vw, 4.5rem);
+		align-items: start;
+	}
+	h1 { hyphens: manual; }
+	.oben { margin-top: 1rem; }
+	.raster { margin-top: clamp(2rem, 4vw, 3rem); }
+	.aktionen { margin-top: 1.5rem; }
+
+	/* Textabschnitte: Überschrift links, Text rechts, wie bei „Hol mich zu euch“ */
+	.teil {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 0.75rem clamp(2rem, 5vw, 4.5rem);
+		align-items: start;
+		padding-block: clamp(1.75rem, 3.5vw, 2.5rem);
+		border-top: 1px solid var(--linie);
+	}
+	.teil h2 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); line-height: 1.25; }
+	.teil .prosa ul { margin-top: 0.75rem; }
+	.abschnitte { padding-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+	.abschnitte .teil:first-child { border-top: 3px solid var(--gelb); }
+
+	/* Module wie die Terminliste */
+	.module { padding-bottom: clamp(3rem, 6vw, 4.5rem); }
+	.module ul { list-style: none; padding: 0; }
+	.module li {
+		display: grid;
+		grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+		gap: 0.3rem 1.5rem;
+		align-items: baseline;
+		padding-block: 0.8rem;
+		border-bottom: 1px solid var(--linie);
+	}
+	.module li:first-child { padding-top: 0; }
+	.datum { font-weight: 700; font-variant-numeric: tabular-nums; }
+	.was { display: grid; gap: 0.15rem; }
+	.titel { font-family: var(--serif); font-size: 1.15rem; line-height: 1.25; }
+	.tage { font-size: 0.9rem; color: var(--leise); }
+
+	.schluss .teil:first-child { border-top: 0; padding-top: 0; }
+	.fett { font-family: var(--serif); font-size: clamp(1.35rem, 2.4vw, 1.75rem); font-weight: 700; }
+	.knopf-zeile { border-top: 0; padding-top: 0; }
+	.abschluss-knoepfe { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; }
+
+	@media (max-width: 900px) {
+		.raster, .teil { grid-template-columns: 1fr; }
+	}
+	@media (max-width: 560px) {
+		.module li { grid-template-columns: 1fr; }
+		h1 { font-size: clamp(2rem, 9vw, 2.6rem); }
+	}
+</style>

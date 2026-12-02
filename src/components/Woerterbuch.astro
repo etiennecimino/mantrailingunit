@@ -1,0 +1,70 @@
+---
+// Wörterbuch Zeile unter dem wechselnden Wort (Idee von Chris, Texte aus seinen Status Folien).
+// Alle Erklärungen liegen übereinander in derselben Zelle, sichtbar ist nur die aktuelle.
+// So ist der Kasten immer so hoch wie die längste Erklärung und nichts darunter springt.
+// Für Screenreader unsichtbar, weil sich der Text ständig ändert.
+interface Eintrag {
+	wort: string;
+	silben?: string;
+	art?: string;
+	erklaerung?: string;
+}
+interface Props {
+	eintraege: Eintrag[];
+}
+const { eintraege } = Astro.props;
+---
+
+<div class="woerterbuch" aria-hidden="true" data-woerterbuch data-wechsel-halt>
+	{eintraege.map((e, i) => (
+		<div class:list={['eintrag', { aktiv: i === 0, leer: !e.erklaerung }]}>
+			{e.erklaerung && (
+				<>
+					<p class="kopf">
+						{e.silben && <span class="silben">{e.silben}</span>}
+						{e.art && <span class="art">{e.art}</span>}
+					</p>
+					<p class="text">{e.erklaerung}</p>
+				</>
+			)}
+		</div>
+	))}
+</div>
+
+<script>
+	const box = document.querySelector<HTMLElement>('[data-woerterbuch]');
+	if (box) {
+		const eintraege = [...box.querySelectorAll<HTMLElement>('.eintrag')];
+		document.addEventListener('wechselwort', (ev) => {
+			const d = (ev as CustomEvent<{ i?: number; raus?: boolean }>).detail;
+			if (d.raus) {
+				eintraege.forEach((e) => e.classList.remove('aktiv'));
+				return;
+			}
+			eintraege[d.i ?? 0]?.classList.add('aktiv');
+		});
+	}
+</script>
+
+<style>
+	.woerterbuch {
+		display: grid;
+		max-width: 34rem;
+		margin-top: 1.1rem;
+	}
+	.eintrag {
+		grid-area: 1 / 1;
+		padding-left: 1rem;
+		border-left: 3px solid var(--gelb);
+		opacity: 0;
+		transition: opacity 280ms ease;
+	}
+	.eintrag.leer { border-left-color: transparent; }
+	.eintrag.aktiv { opacity: 1; }
+	.kopf { display: flex; flex-wrap: wrap; gap: 0.15rem 0.9rem; font-size: 0.9rem; color: var(--leise); }
+	.silben { font-weight: 700; letter-spacing: 0.02em; }
+	.text { margin-top: 0.35rem; font-size: 1.02rem; line-height: 1.5; }
+	@media (prefers-reduced-motion: reduce) {
+		.eintrag { transition: none; }
+	}
+</style>
