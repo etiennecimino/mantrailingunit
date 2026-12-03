@@ -5,7 +5,7 @@
 export const site = {
 	// Auf false setzen, sobald alle Inhalte da sind. Dann verschwinden Entwurfsbanner,
 	// Platzhalter, Beispieltermine und die Vorschaufotos aus dem PDF.
-	entwurf: true,
+	entwurf: false,
 	stand: 'Dezember 2026',
 
 	// Aussehen der Seite: 'hell', 'gemischt' (Kopf, Startbereich, Formate und Fuß schwarz) oder 'dunkel' (alles schwarz)
