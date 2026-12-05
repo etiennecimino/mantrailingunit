@@ -35,7 +35,7 @@ const formate = (await getCollection('formate')).sort((a, b) => a.data.reihenfol
 				<option value="">Bitte wählen</option>
 				{formate.map((f) => <option value={f.data.titel} data-id={f.id}>{f.data.titel}</option>)}
 				<option value="Individuelle Buchung für eine Gruppe" data-id="individuell">Individuelle Buchung für eine Gruppe</option>
-				<option value="Four Seasons Trainingspass" data-id="four-seasons">Four Seasons Trainingspass</option>
+				<option value="Trail Pass" data-id="trail-pass">Trail Pass</option>
 				<option value="Jahresmentoring (Kennenlerngespräch)" data-id="mentoring">Jahresmentoring (Kennenlerngespräch)</option>
 			</select>
 		</label>

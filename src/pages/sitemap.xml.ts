@@ -3,7 +3,7 @@
 // Neue Seite angelegt? Dann hier in die Liste eintragen.
 import type { APIRoute } from 'astro';
 
-const seiten = ['/', '/mantrailing/', '/four-seasons/', '/mentoring/', '/ueber-mich/', '/geschichte/', '/hundenahrung/', '/business-chance/', '/kontakt/', '/impressum/', '/datenschutz/', '/agb/'];
+const seiten = ['/', '/mantrailing/', '/trail-pass/', '/mentoring/', '/ueber-mich/', '/geschichte/', '/hundenahrung/', '/business-chance/', '/kontakt/', '/impressum/', '/datenschutz/', '/agb/'];
 
 export const GET: APIRoute = ({ site: domain }) => {
 	const eintraege = domain ? seiten.map((pfad) => `\t<url><loc>${new URL(pfad, domain).href}</loc></url>`).join('\n') : '';

@@ -1,46 +1,10 @@
 ---
 // Link zum Magazin als PDF (Wunsch von Chris, 01.12.2026: dort, wo man es braucht, keine eigene Downloadseite).
 // Die Datei liegt in public/downloads und lässt sich im Redaktionssystem bei der Startseite austauschen.
-// Die Dateigröße steht dabei, damit niemand am Handy überrascht wird.
-import { statSync } from 'node:fs';
-import { join } from 'node:path';
+import PdfLink from './PdfLink.astro';
 import { seite } from '../data/seiten';
 
 const start = (await seite('start')).data;
-const pdf = start.programmPdf;
-let groesse = '';
-if (pdf) {
-	try {
-		const mb = statSync(join(process.cwd(), 'public', pdf)).size / 1e6;
-		groesse = `${mb.toLocaleString('de-DE', { maximumFractionDigits: 1 })} MB`;
-	} catch {
-		groesse = '';
-	}
-}
 ---
 
-{pdf && (
-	<a class="download" href={pdf} target="_blank" rel="noopener">
-		<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-			<path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-		</svg>
-		<span class="text">{start.programmPdfText ?? 'Programm als PDF'}</span>
-		<span class="info">PDF{groesse && `, ${groesse}`}</span>
-	</a>
-)}
-
-<style>
-	.download {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.6rem;
-		padding-block: 0.35rem;
-		font-weight: 700;
-		text-decoration: none;
-		color: inherit;
-	}
-	.download svg { flex: none; padding: 0.2rem; box-sizing: content-box; background: var(--gelb); color: #1b1b19; }
-	.download .text { border-bottom: 2px solid var(--gelb); }
-	.download:hover .text { border-bottom-color: currentColor; }
-	.info { font-weight: 400; font-size: 0.9rem; color: var(--leise); }
-</style>
+<PdfLink pdf={start.programmPdf} text={start.programmPdfText ?? 'Programm als PDF'} />

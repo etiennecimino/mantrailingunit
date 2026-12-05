@@ -59,7 +59,7 @@ const seiten = defineCollection({
 		// Nur Startseite: Stimmen von Teilnehmern. Nur echte Texte mit Einverständnis der Verfasser.
 		stimmenTitel: z.string().optional(),
 		stimmen: z.array(z.object({ text: z.string(), name: z.string().optional(), rolle: z.string().optional(), bild: image().optional() })).optional(),
-		// Nur Jahresprogramme (Mentoring seit 29.11.2026, Four Seasons seit 01.12.2026): eigene Seite mit Kasten wie bei den Formaten, Textabschnitten und Modulterminen.
+		// Nur Jahresprogramme (Mentoring seit 29.11.2026, Trail Pass seit 01.12.2026): eigene Seite mit Kasten wie bei den Formaten, Textabschnitten und Modulterminen.
 		// Absätze in den Texten mit Leerzeile trennen, Zeilen mit „- “ am Anfang werden zur Liste.
 		bildAlt: z.string().optional(),
 		// Startseite: Magazin zum Herunterladen (Datei in public/downloads, seit 01.12.2026)
@@ -78,11 +78,13 @@ const seiten = defineCollection({
 			.optional(),
 		abschnitte: z.array(z.object({ titel: z.string(), text: z.string() })).optional(),
 		termineTitel: z.string().optional(),
-		module: z.array(z.object({ titel: z.string(), von: z.coerce.date(), bis: z.coerce.date().optional(), ort: z.string().optional() })).optional(),
+		module: z.array(z.object({ titel: z.string(), von: z.coerce.date(), bis: z.coerce.date().optional(), ort: z.string().optional(), gruppe: z.string().optional() })).optional(),
 		abschluss: z.array(z.object({ titel: z.string(), text: z.string() })).optional(),
 		knopf: z.string().optional(),
 		knopfKurz: z.string().optional(), // kurzer Knopf oben neben dem Kasten
 		buchungLink: z.string().url().optional(),
+		leistungPdf: z.string().optional(), // Leistungsbeschreibung als PDF (Programmseiten)
+		leistungPdfText: z.string().optional(),
 	}),
 });
 

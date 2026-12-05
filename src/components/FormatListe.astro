@@ -1,5 +1,5 @@
 ---
-// Die acht Wege als Inhaltsverzeichnis, wie auf dem Titel des Magazins: fünf Formate, individuell buchen, Four Seasons, Mentoring.
+// Die acht Wege als Inhaltsverzeichnis, wie auf dem Titel des Magazins: fünf Formate, individuell buchen, Trail Pass, Mentoring.
 import { getCollection } from 'astro:content';
 import { seite } from '../data/seiten';
 
@@ -34,7 +34,7 @@ const mentoring = (await seite('mentoring')).data;
 		</a>
 	</li>
 	<li>
-		<a href="/four-seasons">
+		<a href="/trail-pass">
 			<span class="nummer">{String(formate.length + 2).padStart(2, '0')}</span>
 			<span class="name">
 				<span class="edition">{fourSeasons.kurzOben}<span class="neu">Neu</span></span>

@@ -1,5 +1,5 @@
 ---
-// Vorlage für die Jahresprogramme (Jahresmentoring, Four Seasons Trainingspass): Foto, Einleitung, Kasten,
+// Vorlage für die Jahresprogramme (Jahresmentoring, Trail Pass): Foto, Einleitung, Kasten,
 // Textabschnitte (Überschrift links, Text rechts), Modultermine, Abschluss mit Knopf zur Terminbuchung.
 // Alle Texte stehen in src/content/seiten/<id>.md und sind im Redaktionssystem bearbeitbar.
 import Layout from '../layouts/Layout.astro';
@@ -7,6 +7,7 @@ import Rubrik from './Rubrik.astro';
 import Foto from './Foto.astro';
 import Fakten from './Fakten.astro';
 import WhatsApp from './WhatsApp.astro';
+import PdfLink from './PdfLink.astro';
 import { seite } from '../data/seiten';
 import { site } from '../data/site';
 import { datumText } from '../data/termine';
@@ -42,6 +43,14 @@ const seitenTitel = m.rubrik && !m.titel.toLowerCase().includes(m.rubrik.toLower
 
 const wochentag = new Intl.DateTimeFormat('de-DE', { weekday: 'long', timeZone: 'UTC' });
 const tage = (von: Date, bis?: Date) => (bis ? `${wochentag.format(von)} bis ${wochentag.format(bis)}` : wochentag.format(von));
+// Module nach Gruppe zusammenfassen (z. B. Trail Pass Nord und Süd), Reihenfolge wie im Redaktionssystem
+type Modul = NonNullable<typeof m.module>[number];
+const gruppen: { name?: string; module: Modul[] }[] = [];
+for (const modul of m.module ?? []) {
+	const g = gruppen.find((x) => x.name === modul.gruppe);
+	if (g) g.module.push(modul);
+	else gruppen.push({ name: modul.gruppe, module: [modul] });
+}
 const knopf = m.knopf ?? 'Gespräch buchen';
 const knopfKurz = m.knopfKurz ?? knopf;
 ---
@@ -67,6 +76,11 @@ const knopfKurz = m.knopfKurz ?? knopf;
 						<a class="knopf rand" href={m.buchungLink} target="_blank" rel="noopener">{knopfKurz}</a>
 					</div>
 				)}
+				{m.leistungPdf && (
+					<div class="pdf">
+						<PdfLink pdf={m.leistungPdf} text={m.leistungPdfText ?? 'Leistungsbeschreibung als PDF'} />
+					</div>
+				)}
 			</div>
 		</div>
 	</section>
@@ -88,17 +102,24 @@ const knopfKurz = m.knopfKurz ?? knopf;
 		<section class="wrap module" aria-labelledby="termine-titel">
 			<div class="teil">
 			<h2 id="termine-titel">{m.termineTitel ?? 'Termine'}</h2>
-			<ul>
-				{m.module.map((modul) => (
-					<li>
-						<span class="datum">{datumText(modul.von, modul.bis)}</span>
-						<span class="was">
-							<strong class="titel">{modul.titel}</strong>
-							<span class="tage">{[tage(modul.von, modul.bis), modul.ort].filter(Boolean).join(' · ')}</span>
-						</span>
-					</li>
+			<div class="gruppen">
+				{gruppen.map((g) => (
+					<div class="gruppe">
+						{g.name && <h3>{g.name}</h3>}
+						<ul>
+							{g.module.map((modul) => (
+								<li>
+									<span class="datum">{datumText(modul.von, modul.bis)}</span>
+									<span class="was">
+										<strong class="titel">{modul.titel}</strong>
+										<span class="tage">{[tage(modul.von, modul.bis), modul.ort].filter(Boolean).join(' · ')}</span>
+									</span>
+								</li>
+							))}
+						</ul>
+					</div>
 				))}
-			</ul>
+			</div>
 			</div>
 		</section>
 	)}
@@ -163,6 +184,9 @@ const knopfKurz = m.knopfKurz ?? knopf;
 		border-bottom: 1px solid var(--linie);
 	}
 	.module li:first-child { padding-top: 0; }
+	.gruppen { display: grid; gap: clamp(2rem, 4vw, 2.75rem); }
+	.gruppe h3 { font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rubrik); margin-bottom: 0.9rem; padding-bottom: 0.5rem; border-bottom: 3px solid var(--gelb); }
+	.pdf { margin-top: 1.25rem; }
 	.datum { font-weight: 700; font-variant-numeric: tabular-nums; }
 	.was { display: grid; gap: 0.15rem; }
 	.titel { font-family: var(--serif); font-size: 1.15rem; line-height: 1.25; }

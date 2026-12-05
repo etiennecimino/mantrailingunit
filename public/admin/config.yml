@@ -303,6 +303,7 @@ collections:
               - { label: Erster Tag, name: von, widget: datetime, format: YYYY-MM-DD, date_format: DD.MM.YYYY, time_format: false, picker_utc: true }
               - { label: Letzter Tag, name: bis, widget: datetime, format: YYYY-MM-DD, date_format: DD.MM.YYYY, time_format: false, picker_utc: true, required: false }
               - { label: Ort, name: ort, widget: string, required: false, hint: Erscheint neben den Wochentagen. }
+              - { label: Gruppe, name: gruppe, widget: string, required: false, hint: 'Nur wenn es mehrere Gruppen gibt, zum Beispiel „Gruppe Nord: Schleswig-Holstein & Niedersachsen“. Module mit gleicher Gruppe stehen zusammen unter dieser Überschrift.' }
           - label: Abschnitte nach den Terminen
             name: abschluss
             widget: list
@@ -314,10 +315,19 @@ collections:
           - { label: Text auf dem Knopf unten, name: knopf, widget: string, required: false }
           - { label: Text auf dem Knopf oben (kurz), name: knopfKurz, widget: string, required: false }
           - { label: Link zur Terminbuchung (meetergo), name: buchungLink, widget: string, required: false }
+          - label: Leistungsbeschreibung als PDF
+            name: leistungPdf
+            widget: file
+            required: false
+            choose_url: false
+            media_folder: /public/downloads
+            public_folder: /downloads
+            hint: Erscheint als Download unter dem Kasten oben. Am besten kleiner als 3 MB.
+          - { label: Text für den Download, name: leistungPdfText, widget: string, required: false, hint: 'Zum Beispiel „Leistungsbeschreibung als PDF“' }
           - *google
 
       - name: four-seasons
-        label: Four Seasons Trainingspass
+        label: Trail Pass
         file: src/content/seiten/four-seasons.md
         fields: *programm
 

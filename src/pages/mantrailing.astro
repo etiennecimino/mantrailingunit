@@ -16,7 +16,7 @@ const mt = eintrag.data;
 const { Content } = await render(eintrag);
 const formate = (await getCollection('formate')).sort((a, b) => a.data.reihenfolge - b.data.reihenfolge);
 // Acht Wege: die fünf Formate, „Hol mich zu euch“ und die beiden Jahresprogramme auf eigenen Seiten
-// (Mentoring seit 29.11.2026, Four Seasons seit 01.12.2026). Reihenfolge nach Intensität, das Mentoring zum Schluss.
+// (Mentoring seit 29.11.2026, Trail Pass seit 01.12.2026). Reihenfolge nach Intensität, das Mentoring zum Schluss.
 const fourSeasons = (await seite('four-seasons')).data;
 const mentoring = (await seite('mentoring')).data;
 const nr = (n: number) => String(n).padStart(2, '0');
@@ -49,9 +49,9 @@ const nr = (n: number) => String(n).padStart(2, '0');
 					<span>{mt.individuellTitel}</span>
 				</a>
 			)}
-			<a href="/four-seasons">
+			<a href="/trail-pass">
 				<span class="nr">{nr(formate.length + 2)}</span>
-				<span>Four Seasons</span>
+				<span>Trail Pass</span>
 			</a>
 			<a href="/mentoring">
 				<span class="nr">{nr(formate.length + 3)}</span>
@@ -78,14 +78,14 @@ const nr = (n: number) => String(n).padStart(2, '0');
 		</section>
 	)}
 
-	<section id="four-seasons" class="abschnitt wrap individuell">
+	<section id="trail-pass" class="abschnitt wrap individuell">
 		<Rubrik text={fourSeasons.kurzOben} nummer={nr(formate.length + 2)} />
 		<div class="individuell-raster">
 			<h2>{fourSeasons.titel}<span class="neu">Neu</span></h2>
 			<div>
 				<p class="einleitung">{fourSeasons.kurz}</p>
 				<div class="aktionen">
-					<a class="knopf" href="/four-seasons">Mehr zum Trainingspass</a>
+					<a class="knopf" href="/trail-pass">Mehr zum Trail Pass</a>
 				</div>
 			</div>
 		</div>

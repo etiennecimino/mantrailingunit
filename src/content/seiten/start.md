@@ -121,6 +121,16 @@ stimmen:
     name: Isabell
     rolle: Trailurlaub
     bild: ../../assets/bilder/stimme-isabell.jpg
+  - text: >-
+      Was Chris macht, ist weit mehr, als einfach nur gute Trails zu legen. Er schaut sich jedes Mensch-Hund-Team
+      ganz genau an, erkennt, wo es gerade steht, was es braucht und was der nächste sinnvolle Schritt ist.
+      Chris schafft etwas, das ich für eine ganz große Kunst halte: Er fordert, ohne zu überfordern. Er sieht sehr
+      genau, was noch nicht funktioniert, aber sein Feedback ist so klar, wertschätzend und konstruktiv, dass man
+      hinterher nicht denkt: „Mist, das habe ich falsch gemacht!“, sondern: „Ah, jetzt habe ich verstanden! Das
+      probiere ich gleich noch mal!“ Ich komme auf jeden Fall wieder.
+    name: Gosia
+    rolle: Trails zwischen den Meeren
+    bild: ../../assets/bilder/stimme-gosia.jpg
 geschichteTitel: Back to the Roots
 geschichteText: >-
   Manchmal muss man viele Wege gehen, um wieder dort anzukommen, wo man eigentlich zu Hause ist.
@@ -148,5 +158,5 @@ zahlen:
     zusatz: '+'
     text: Kilometer zu Fuß, fast einmal um die Welt
 beschreibung: >-
-  Mantrailing mit Chris Boysen aus Alveslohe: erster Trail, Trail-Check, Workshops, Kurztrips, Trailreisen, Four Seasons Trainingspass und Jahresmentoring 2027.
+  Mantrailing mit Chris Boysen aus Alveslohe: erster Trail, Trail-Check, Workshops, Kurztrips, Trailreisen, Trail Pass und Jahresmentoring 2027.
 ---

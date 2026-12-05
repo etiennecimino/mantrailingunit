@@ -29,19 +29,21 @@ Wichtig: Ein neues Feld braucht immer **zwei** Einträge, in `src/content.config
 
 ## Die acht Wege auf der Mantrailing Seite
 
-01 bis 05 sind die Formate aus `src/content/formate`, 06 „Hol mich zu euch“ steht in `src/content/seiten/mantrailing.md`, 07 und 08 sind kurze Anrisse mit Link auf die eigenen Seiten Four Seasons und Mentoring.
+01 bis 05 sind die Formate aus `src/content/formate`, 06 „Hol mich zu euch“ steht in `src/content/seiten/mantrailing.md`, 07 und 08 sind kurze Anrisse mit Link auf die eigenen Seiten Trail Pass und Mentoring.
 
-Sprunglinks: `/mantrailing#first-trail`, `#trail-check`, `#workshops`, `#short-trips`, `#travel-journey`, `#individuell`, `#four-seasons`, `#mentoring`.
+Sprunglinks: `/mantrailing#first-trail`, `#trail-check`, `#workshops`, `#short-trips`, `#travel-journey`, `#individuell`, `#trail-pass`, `#mentoring`.
 Eine Anfrage mit vorausgewähltem Format: `/mantrailing?format=workshops#anmeldung`.
 
-## Programmseiten Mentoring und Four Seasons
+## Programmseiten Mentoring und Trail Pass
 
-`/mentoring` und `/four-seasons` nutzen dieselbe Vorlage `src/components/ProgrammSeite.astro`. Die Seiten selbst (`src/pages/mentoring.astro`, `four-seasons.astro`) sind nur eine Zeile. Alle Texte, Module und der Buchungslink stehen in `src/content/seiten/mentoring.md` und `four-seasons.md`.
+`/mentoring` und `/trail-pass` nutzen dieselbe Vorlage `src/components/ProgrammSeite.astro`. Die Seiten selbst (`src/pages/mentoring.astro`, `trail-pass.astro`) sind nur eine Zeile (`four-seasons.astro` leitet die alte Adresse weiter, die Texte stehen weiter in `four-seasons.md`). Alle Texte, Module und der Buchungslink stehen in `src/content/seiten/mentoring.md` und `four-seasons.md`.
 
 Regeln für die Textfelder (stehen auch als Hinweis im Redaktionssystem):
 * Leerzeile = neuer Absatz
 * Zeilen, die mit „- “ anfangen = Liste
 * Ein Absatz ganz in `**Sternchen**` = groß und fett (zum Beispiel der Preis)
+
+Termine in mehreren Gruppen (zum Beispiel Trail Pass Nord und Süd): Feld `gruppe` bei jedem Modul, gleiche Gruppe = gemeinsame Liste mit Überschrift. Eine Leistungsbeschreibung als PDF (Feld `leistungPdf`, Datei in `public/downloads`) erscheint als Download unter dem Kasten, über `src/components/PdfLink.astro`.
 
 Eine dritte Programmseite wäre: Markdown Datei kopieren, eine Seite in `src/pages` mit `<ProgrammSeite id="..." bild="..." />`, Eintrag in `config.yml` mit `fields: *programm`, Seite in `sitemap.xml.ts` ergänzen.
 
@@ -51,7 +53,7 @@ Eine dritte Programmseite wäre: Markdown Datei kopieren, eine Seite in `src/pag
 
 ## Magazin als PDF
 
-`src/components/ProgrammDownload.astro` verlinkt das PDF auf der Startseite (unter der Formatliste) und auf der Mantrailing Seite, mit Dateigröße. Chris tauscht es im Redaktionssystem bei der Startseite aus. Das PDF vorher verkleinern (unter 3 MB), sonst lädt es am Handy lange.
+`src/components/ProgrammDownload.astro` (nutzt `PdfLink.astro`) verlinkt das PDF auf der Startseite (unter der Formatliste) und auf der Mantrailing Seite, mit Dateigröße. Chris tauscht es im Redaktionssystem bei der Startseite aus. Das PDF vorher verkleinern (unter 3 MB), sonst lädt es am Handy lange.
 
 ## Termin anlegen
 
