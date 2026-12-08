@@ -4,6 +4,7 @@ import { render, type CollectionEntry } from 'astro:content';
 import Rubrik from './Rubrik.astro';
 import Foto from './Foto.astro';
 import Fakten from './Fakten.astro';
+import PdfLink from './PdfLink.astro';
 import TerminListe from './TerminListe.astro';
 import { kommendeTermine } from '../data/termine';
 
@@ -38,6 +39,11 @@ const termine = await kommendeTermine(format.id);
 
 			<Fakten fakten={f.fakten} />
 
+			{f.downloads && f.downloads.length > 0 && (
+				<ul class="pdfs">
+					{f.downloads.map((d) => <li><PdfLink pdf={d.datei} text={d.text} /></li>)}
+				</ul>
+			)}
 		</div>
 	</div>
 
@@ -70,4 +76,5 @@ const termine = await kommendeTermine(format.id);
 	@media (max-width: 900px) {
 		.raster { grid-template-columns: 1fr; }
 	}
+	.pdfs { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: 0.15rem; }
 </style>

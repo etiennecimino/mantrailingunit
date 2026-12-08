@@ -16,6 +16,9 @@ fakten:
   ort: Wechselnde Orte
   voraussetzungen: Für alle, die schon trailen
   inklusive: ''
+downloads:
+  - datei: /downloads/trail-check-ablauf.pdf
+    text: So läuft der Trail-Check ab
 ---
 
 Manchmal reicht ein einziger Trail, um im Training weiterzukommen. Wenn du bereits trailst, bekommst du beim Trail-Check einen konzentrierten Blick von außen auf eure aktuelle Arbeit: Was funktioniert gut? Und welchen Punkt würde ich mir in eurem Training genauer anschauen?

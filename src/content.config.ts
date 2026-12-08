@@ -83,8 +83,7 @@ const seiten = defineCollection({
 		knopf: z.string().optional(),
 		knopfKurz: z.string().optional(), // kurzer Knopf oben neben dem Kasten
 		buchungLink: z.string().url().optional(),
-		leistungPdf: z.string().optional(), // Leistungsbeschreibung als PDF (Programmseiten)
-		leistungPdfText: z.string().optional(),
+		downloads: z.array(z.object({ datei: z.string(), text: z.string() })).optional(), // PDFs auf den Programmseiten (Ausschreibung, Leistungen)
 	}),
 });
 
@@ -113,6 +112,7 @@ const formate = defineCollection({
 				voraussetzungen: z.string().default(''),
 				inklusive: z.string().default(''),
 			}),
+			downloads: z.array(z.object({ datei: z.string(), text: z.string() })).optional(), // Infoblätter als PDF
 		}),
 });
 

@@ -1,7 +1,7 @@
 ---
 titel: Trail Pass 2027
 rubrik: Trail Pass
-oben: Vier Quartale. Vier Trainingsmodule. Eine feste Gruppe.
+oben: All Four Seasons in one Pass. Dein Jahresticket fürs Mantrailing.
 beschreibung: >-
   Trail Pass 2027 mit Chris Boysen: vier Mantrailing Module mit je zwei Trainingstagen in fester Gruppe, im Norden oder in Rhein-Neckar und Pfalz.
 kurz: Vier Quartale. Vier Trainingsmodule. Eine feste Gruppe.
@@ -14,8 +14,8 @@ bildAlt: >-
   Ein schwarzer, lockiger Hund schnuppert an einer Steinmauer mit gelben Flechten,
   daneben zeigt eine Hand auf eine Stelle zwischen den Steinen
 fakten:
-  dauer: 4 Module mit je 2 Tagen, eins pro Quartal
-  preis: 1.890 € inkl. MwSt.
+  dauer: 4 Module mit je 2 Tagen (10 bis 17 Uhr), eins pro Quartal
+  preis: 1.690 € pro Team inkl. MwSt.
   gruppe: ''
   ort: Schleswig-Holstein & Niedersachsen oder Rhein-Neckar & Pfalz
   voraussetzungen: ''
@@ -25,7 +25,7 @@ abschnitte:
     text: |-
       Der Trail Pass umfasst vier intensive Praxismodule, von denen jeweils eines pro Quartal eines Kalenderjahres stattfindet. Die aufeinander aufbauenden Module umfassen jeweils zwei Trainingstage.
 
-      Mit deinem Trail Pass sicherst du dir deinen Platz für alle vier Module. Du kannst dein Trainingsjahr frühzeitig planen, ohne dich immer wieder für einzelne Veranstaltungen anmelden zu müssen.
+      Mit deiner Teilnahme sicherst du dir deinen Trainingsplatz für alle vier Module. Du kannst dein Trainingsjahr frühzeitig planen, ohne dich immer wieder für einzelne Veranstaltungen anmelden zu müssen.
   - titel: Eine feste Gruppe. Gemeinsame Entwicklung.
     text: |-
       Über das gesamte Trainingsjahr arbeiten wir in derselben geschlossenen Trainingsgruppe zusammen.
@@ -41,7 +41,7 @@ abschnitte:
 
       Wir greifen bereits erarbeitete Themen wieder auf, überprüfen eure Fortschritte, vertiefen eure Fähigkeiten und entwickeln daraus die nächsten sinnvollen Trainingsschritte.
 
-      Du erhältst konkrete Trainingsaufgaben und Empfehlungen, die du zwischen unseren gemeinsamen Modulen eigenständig umsetzen kannst.
+      Du erhältst konkrete Trainingsaufgaben und Empfehlungen, die du zwischen unseren gemeinsamen Modulen eigenständig umsetzen kannst. So weißt du auch außerhalb unserer gemeinsamen Trainingstage, woran du gezielt weiterarbeiten kannst.
   - titel: Unterschiedliche Trainingsorte. Neue Herausforderungen.
     text: |-
       Unsere gemeinsamen Trainingsmodule finden an wechselnden Orten statt.
@@ -53,7 +53,7 @@ abschnitte:
     text: |-
       Zwischen unseren gemeinsamen Modulen gestaltest du dein Training eigenverantwortlich.
 
-      Solltest du dabei auf Fragen oder Herausforderungen stoßen, kannst du individuelle Videoanalysen und fachliches Feedback kostenpflichtig hinzubuchen.
+      Solltest du dabei auf Fragen oder Herausforderungen stoßen, hast du die Möglichkeit, individuelle Videoanalysen und fachliches Feedback kostenpflichtig hinzuzubuchen.
 
       Du entscheidest selbst, wann und in welchem Umfang du zusätzliche Unterstützung benötigst. Die Abrechnung erfolgt nach tatsächlichem Bearbeitungsaufwand zu 2 € pro Minute.
   - titel: Dein Trail Pass im Überblick
@@ -104,17 +104,22 @@ module:
 abschluss:
   - titel: Deine Investition
     text: |-
-      **1.890 € inklusive Mehrwertsteuer**
+      **1.690 € inklusive Mehrwertsteuer**
 
       Der Preis umfasst sämtliche Präsenztrainings und die damit verbundenen Trainingsleistungen aller vier Module.
 
       Anreise, Unterkunft, Verpflegung und optional gebuchte Zwischenbetreuung sind nicht im Preis enthalten.
   - titel: Sichere dir deinen Trainingsplatz
     text: |-
-      Du buchst nicht einfach vier Trainingswochenenden, sondern entscheidest dich für ein zusammenhängendes Trainingsjahr, in dem wir gezielt an deiner Entwicklung und der deines Hundes arbeiten.
+      Vier gemeinsame Trainingsmodule, die nicht für sich allein stehen, sondern Teil deiner langfristigen Entwicklung im Mantrailing sind.
 
       Du möchtest dabei sein? Dann melde dich gerne bei mir für weitere Informationen und zur Anmeldung.
-knopf: Jetzt Gespräch buchen
-knopfKurz: Gespräch buchen
-buchungLink: https://cal.meetergo.com/chris-boysen/jahresmentoring-2027
+knopf: Infos und Anmeldung per WhatsApp
+knopfKurz: Anmeldung per WhatsApp
+buchungLink: https://wa.me/491721803361?text=Hallo%20Chris%2C%20ich%20interessiere%20mich%20f%C3%BCr%20den%20Trail%20Pass%202027.
+downloads:
+  - datei: /downloads/trail-pass-2027-ausschreibung.pdf
+    text: Ausschreibung als PDF
+  - datei: /downloads/trail-pass-2027-leistungen.pdf
+    text: Leistungsübersicht als PDF
 ---

@@ -43,7 +43,7 @@ Regeln für die Textfelder (stehen auch als Hinweis im Redaktionssystem):
 * Zeilen, die mit „- “ anfangen = Liste
 * Ein Absatz ganz in `**Sternchen**` = groß und fett (zum Beispiel der Preis)
 
-Termine in mehreren Gruppen (zum Beispiel Trail Pass Nord und Süd): Feld `gruppe` bei jedem Modul, gleiche Gruppe = gemeinsame Liste mit Überschrift. Eine Leistungsbeschreibung als PDF (Feld `leistungPdf`, Datei in `public/downloads`) erscheint als Download unter dem Kasten, über `src/components/PdfLink.astro`.
+Termine in mehreren Gruppen (zum Beispiel Trail Pass Nord und Süd): Feld `gruppe` bei jedem Modul, gleiche Gruppe = gemeinsame Liste mit Überschrift. PDFs wie Ausschreibung und Leistungsübersicht (Liste `downloads`, Dateien in `public/downloads`) erscheinen als Downloads unter dem Kasten, über `src/components/PdfLink.astro`. Geht der Buchungslink auf WhatsApp (`https://wa.me/...`), fällt der zweite WhatsApp Knopf unten weg.
 
 Eine dritte Programmseite wäre: Markdown Datei kopieren, eine Seite in `src/pages` mit `<ProgrammSeite id="..." bild="..." />`, Eintrag in `config.yml` mit `fields: *programm`, Seite in `sitemap.xml.ts` ergänzen.
 

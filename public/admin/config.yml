@@ -169,6 +169,16 @@ collections:
           - { label: Ort, name: ort, widget: string, required: false }
           - { label: Voraussetzungen, name: voraussetzungen, widget: string, required: false }
           - { label: Inklusive, name: inklusive, widget: string, required: false }
+      - label: Infoblätter (PDF)
+        name: downloads
+        widget: list
+        required: false
+        label_singular: PDF
+        summary: '{{fields.text}}'
+        hint: Erscheinen unter dem Kasten, zum Beispiel ein Ablauf als PDF. Jede Datei am besten kleiner als 3 MB.
+        fields:
+          - { label: Datei, name: datei, widget: file, choose_url: false, media_folder: /public/downloads, public_folder: /downloads }
+          - { label: Text, name: text, widget: string, hint: 'Zum Beispiel „So läuft der Trail-Check ab“' }
       - { label: Text, name: body, widget: markdown, buttons: [bold, italic, link, heading-two, heading-three, bulleted-list, numbered-list], editor_components: [] }
 
   # ------------------------------------------------------------------ Seiten
@@ -315,15 +325,16 @@ collections:
           - { label: Text auf dem Knopf unten, name: knopf, widget: string, required: false }
           - { label: Text auf dem Knopf oben (kurz), name: knopfKurz, widget: string, required: false }
           - { label: Link zur Terminbuchung (meetergo), name: buchungLink, widget: string, required: false }
-          - label: Leistungsbeschreibung als PDF
-            name: leistungPdf
-            widget: file
+          - label: Downloads (PDF)
+            name: downloads
+            widget: list
             required: false
-            choose_url: false
-            media_folder: /public/downloads
-            public_folder: /downloads
-            hint: Erscheint als Download unter dem Kasten oben. Am besten kleiner als 3 MB.
-          - { label: Text für den Download, name: leistungPdfText, widget: string, required: false, hint: 'Zum Beispiel „Leistungsbeschreibung als PDF“' }
+            label_singular: PDF
+            summary: '{{fields.text}}'
+            hint: Erscheinen unter dem Kasten oben, zum Beispiel Ausschreibung und Leistungsübersicht. Jede Datei am besten kleiner als 3 MB.
+            fields:
+              - { label: Datei, name: datei, widget: file, choose_url: false, media_folder: /public/downloads, public_folder: /downloads }
+              - { label: Text, name: text, widget: string, hint: 'Zum Beispiel „Ausschreibung als PDF“' }
           - *google
 
       - name: four-seasons

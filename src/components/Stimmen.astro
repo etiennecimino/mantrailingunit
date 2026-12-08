@@ -1,6 +1,10 @@
 ---
 // Stimmen von Teilnehmern. Nur echte Texte mit Einverständnis der Verfasser, nichts erfinden.
 // Ohne Stimmen zeigt der Entwurf drei Platzhalter, live erscheint dann nichts.
+// Seit 07.12.2026 wie die Worte oben (Wunsch von Chris): immer eine Stimme, wechselt von selbst,
+// darunter nur Punkte zum Anklicken, keine Pfeile, kein Play/Stopp. Am Handy kann man zusätzlich wischen.
+// Alle Stimmen liegen übereinander, die Höhe richtet sich nach der längsten. So springt beim Wechsel nichts.
+// Die Anzahl ist egal, Chris kann im Redaktionssystem beliebig viele anlegen.
 import { Image } from 'astro:assets';
 import Platzhalter from './Platzhalter.astro';
 import { site } from '../data/site';
@@ -9,50 +13,151 @@ interface Props {
 	stimmen: { text: string; name?: string; rolle?: string; bild?: ImageMetadata }[];
 }
 const { stimmen } = Astro.props;
+const n = stimmen.length;
 ---
 
-{stimmen.length > 0 ? (
-	<ul class="stimmen">
-		{stimmen.map((s) => (
-			<li>
-				{s.bild && (
-					<Image src={s.bild} alt={s.name ? `${s.name} mit ihrem Hund` : 'Teilnehmerin mit Hund'} widths={[400, 700, 900].filter((b) => b <= s.bild!.width)} sizes="(max-width: 900px) 100vw, 33vw" class="foto" />
-				)}
-				<div class="inhalt">
-					<blockquote>
-						<p>{s.text}</p>
-					</blockquote>
-					<p class="wer">
-						{s.name && <strong>{s.name}</strong>}
-						{s.rolle && <span>{s.rolle}</span>}
-					</p>
-				</div>
-			</li>
-		))}
-	</ul>
+{n > 0 ? (
+	<div class="stimmen" data-stimmen role="region" aria-roledescription="Karussell" aria-label="Stimmen von Teilnehmern">
+		<div class="buehne">
+			{stimmen.map((s, i) => (
+				<figure class:list={['stimme', { aktiv: i === 0 }]} data-stimme={i} aria-roledescription="Stimme" aria-label={`${i + 1} von ${n}`} aria-hidden={i === 0 ? undefined : 'true'} inert={i !== 0}>
+					{s.bild && (
+						<Image src={s.bild} alt={s.name ? `${s.name} mit ihrem Hund` : 'Teilnehmerin mit Hund'} widths={[200, 400, 700, 900].filter((b) => b <= s.bild!.width)} sizes="(max-width: 700px) 4.5rem, 40vw" class="foto" />
+					)}
+					<div class="inhalt">
+						<blockquote>
+							<p>{s.text}</p>
+						</blockquote>
+						<figcaption class="wer">
+							{s.name && <strong>{s.name}</strong>}
+							{s.rolle && <span>{s.rolle}</span>}
+						</figcaption>
+					</div>
+				</figure>
+			))}
+		</div>
+		{n > 1 && (
+			<div class="punkte" role="group" aria-label="Stimme auswählen">
+				{stimmen.map((s, i) => (
+					<button type="button" class:list={['punkt', { aktiv: i === 0 }]} data-gehe={i} aria-label={s.name ? `Stimme von ${s.name}` : `Stimme ${i + 1}`} aria-current={i === 0 ? 'true' : undefined}></button>
+				))}
+			</div>
+		)}
+	</div>
 ) : (
 	site.entwurf && (
-		<ul class="stimmen">
-			{[1, 2, 3].map((n) => (
-				<li><Platzhalter text={`Stimme ${n}: echter Text einer Teilnehmerin oder eines Teilnehmers, mit Einverständnis`} /></li>
+		<ul class="platzhalter">
+			{[1, 2, 3].map((x) => (
+				<li><Platzhalter text={`Stimme ${x}: echter Text einer Teilnehmerin oder eines Teilnehmers, mit Einverständnis`} /></li>
 			))}
 		</ul>
 	)
 )}
 
+<script>
+	document.querySelectorAll<HTMLElement>('[data-stimmen]').forEach((box) => {
+		const stimmen = [...box.querySelectorAll<HTMLElement>('[data-stimme]')];
+		const punkte = [...box.querySelectorAll<HTMLButtonElement>('[data-gehe]')];
+		if (stimmen.length < 2) return;
+		const ruhig = window.matchMedia('(prefers-reduced-motion: reduce)');
+		let jetzt = 0;
+		let uhr: number | undefined;
+		let angehalten = false;
+
+		// Lesezeit nach Textlänge: etwa 0,3 Sekunden pro Wort, mindestens 7, höchstens 18 Sekunden
+		const dauer = (i: number) => {
+			const woerter = (stimmen[i].querySelector('blockquote')?.textContent ?? '').trim().split(/\s+/).length;
+			return Math.min(18000, Math.max(7000, woerter * 300));
+		};
+		const zeige = (i: number) => {
+			jetzt = (i + stimmen.length) % stimmen.length;
+			stimmen.forEach((s, n) => {
+				const an = n === jetzt;
+				s.classList.toggle('aktiv', an);
+				s.inert = !an;
+				if (an) s.removeAttribute('aria-hidden');
+				else s.setAttribute('aria-hidden', 'true');
+			});
+			punkte.forEach((p, n) => {
+				p.classList.toggle('aktiv', n === jetzt);
+				if (n === jetzt) p.setAttribute('aria-current', 'true');
+				else p.removeAttribute('aria-current');
+			});
+		};
+		const planen = (faktor = 1) => {
+			window.clearTimeout(uhr);
+			if (ruhig.matches || angehalten || document.hidden) return;
+			uhr = window.setTimeout(() => { zeige(jetzt + 1); planen(); }, dauer(jetzt) * faktor);
+		};
+		// Wie bei den Worten: Wer selbst wählt, bekommt doppelt so viel Zeit
+		const waehle = (i: number) => { zeige(i); planen(2); };
+
+		punkte.forEach((p) => p.addEventListener('click', () => waehle(Number(p.dataset.gehe))));
+
+		// Anhalten, solange die Maus über der Stimme ist oder etwas darin den Fokus hat
+		const halt = () => { angehalten = true; window.clearTimeout(uhr); };
+		const weiter = () => { angehalten = false; planen(); };
+		box.addEventListener('mouseenter', halt);
+		box.addEventListener('mouseleave', weiter);
+		box.addEventListener('focusin', halt);
+		box.addEventListener('focusout', (e) => { if (!box.contains(e.relatedTarget as Node)) weiter(); });
+		document.addEventListener('visibilitychange', () => planen());
+
+		// Am Handy wischen: nach links = nächste, nach rechts = vorherige
+		let startX = 0, startY = 0;
+		const buehne = box.querySelector<HTMLElement>('.buehne')!;
+		buehne.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; startY = e.touches[0].clientY; }, { passive: true });
+		buehne.addEventListener('touchend', (e) => {
+			const dx = e.changedTouches[0].clientX - startX;
+			const dy = e.changedTouches[0].clientY - startY;
+			if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) waehle(jetzt + (dx < 0 ? 1 : -1));
+		}, { passive: true });
+
+		planen();
+	});
+</script>
+
 <style>
-	/* Karten mit großem Foto. Bei 4 oder 5 Stimmen rückt die letzte Reihe in die Mitte. */
-	/* Letzte Reihe linksbündig (Wunsch von Chris, 26.11.2026) */
-	.stimmen { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 1.5rem; }
-	li { flex: 0 1 calc((100% - 3rem) / 3); display: flex; flex-direction: column; background: var(--papier); }
-	.foto { width: 100%; aspect-ratio: 4 / 3; height: auto; object-fit: cover; }
-	.inhalt { display: grid; align-content: start; gap: 1.1rem; padding: 1.4rem 1.4rem 1.6rem; }
-	blockquote { margin: 0; font-style: italic; font-size: 1.02rem; line-height: 1.6; }
+	/* Eine Stimme als Karte: Foto links, Text rechts. Alle liegen im selben Feld übereinander. */
+	.buehne { display: grid; }
+	.stimme {
+		grid-area: 1 / 1; margin: 0;
+		display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		background: var(--papier);
+		opacity: 0; visibility: hidden; transition: opacity 500ms ease, visibility 500ms ease;
+	}
+	.stimme.aktiv { opacity: 1; visibility: visible; }
+	.foto { width: 100%; height: 100%; min-height: 16rem; object-fit: cover; }
+	.inhalt { display: grid; align-content: center; gap: 1.25rem; padding: clamp(1.5rem, 3.5vw, 2.75rem); }
+	blockquote { margin: 0; font-style: italic; font-size: clamp(1.02rem, 1.3vw, 1.12rem); line-height: 1.65; }
 	blockquote p::before { content: '„'; }
 	blockquote p::after { content: '“'; }
 	.wer { display: grid; gap: 0.1rem; font-size: 0.92rem; }
-	.wer strong { font-family: var(--serif); font-size: 1.1rem; }
+	.wer strong { font-family: var(--serif); font-size: 1.15rem; }
 	.wer span { color: var(--leise); }
-	@media (max-width: 1000px) { li { flex-basis: calc((100% - 1.5rem) / 2); } }
-	@media (max-width: 640px) { li { flex-basis: 100%; } }
+
+	/* Punkte wie bei den Worten oben: klein, aber mit großer Klickfläche */
+	.punkte { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
+	.punkt { position: relative; width: 1.5rem; height: 2.5rem; padding: 0; border: 0; background: none; cursor: pointer; }
+	.punkt::after {
+		content: ''; position: absolute; left: 50%; top: 50%; width: 0.5rem; height: 0.5rem; translate: -50% -50%;
+		border-radius: 50%; background: var(--linie); transition: background 200ms ease, width 200ms ease;
+	}
+	.punkt:hover::after { background: var(--leise); }
+	.punkt.aktiv::after { width: 1.1rem; border-radius: 0.25rem; background: var(--gelb); }
+
+	/* Am Handy: Foto klein und rund neben dem Namen, damit die Karte nicht zu hoch wird */
+	@media (max-width: 700px) {
+		.stimme { grid-template-columns: 4.5rem minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 1rem; align-content: start; padding: 1.4rem; }
+		.foto { grid-column: 1; grid-row: 2; width: 4.5rem; height: 4.5rem; min-height: 0; border-radius: 50%; align-self: center; }
+		.inhalt { display: contents; }
+		blockquote { grid-column: 1 / -1; grid-row: 1; margin-bottom: 1.1rem; }
+		.wer { grid-column: 2; grid-row: 2; align-self: center; }
+		.stimme:not(:has(.foto)) .wer { grid-column: 1 / -1; }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.stimme, .punkt::after { transition: none; }
+	}
+
+	.platzhalter { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem; }
 </style>
