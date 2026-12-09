@@ -5,15 +5,17 @@
 // darunter nur Punkte zum Anklicken, keine Pfeile, kein Play/Stopp. Am Handy kann man zusätzlich wischen.
 // Alle Stimmen liegen übereinander, die Höhe richtet sich nach der längsten. So springt beim Wechsel nichts.
 // Die Anzahl ist egal, Chris kann im Redaktionssystem beliebig viele anlegen.
+// Gekürzte Stimmen haben einen ganzen Text (langtext): dann öffnet „Ganze Stimme lesen“ ein Fenster darüber (09.12.2026).
 import { Image } from 'astro:assets';
 import Platzhalter from './Platzhalter.astro';
 import { site } from '../data/site';
 
 interface Props {
-	stimmen: { text: string; name?: string; rolle?: string; bild?: ImageMetadata }[];
+	stimmen: { text: string; langtext?: string; name?: string; rolle?: string; bild?: ImageMetadata }[];
 }
 const { stimmen } = Astro.props;
 const n = stimmen.length;
+const absaetze = (t: string) => t.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
 ---
 
 {n > 0 ? (
@@ -28,6 +30,9 @@ const n = stimmen.length;
 						<blockquote>
 							<p>{s.text}</p>
 						</blockquote>
+						{s.langtext && (
+							<button type="button" class="ganz-lesen" data-oeffne={`stimme-ganz-${i}`} aria-haspopup="dialog">Ganze Stimme lesen</button>
+						)}
 						<figcaption class="wer">
 							{s.name && <strong>{s.name}</strong>}
 							{s.rolle && <span>{s.rolle}</span>}
@@ -36,6 +41,23 @@ const n = stimmen.length;
 				</figure>
 			))}
 		</div>
+		{stimmen.map((s, i) => s.langtext && (
+			<dialog id={`stimme-ganz-${i}`} class="ganz" aria-labelledby={`stimme-ganz-${i}-wer`}>
+				<button type="button" class="zu" data-schliessen aria-label="Schließen">
+					<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+				</button>
+				<blockquote>
+					{absaetze(s.langtext).map((a) => <p>{a}</p>)}
+				</blockquote>
+				<p class="wer" id={`stimme-ganz-${i}-wer`}>
+					{s.bild && <Image src={s.bild} alt="" widths={[200]} sizes="4rem" class="mini" />}
+					<span>
+						{s.name && <strong>{s.name}</strong>}
+						{s.rolle && <span>{s.rolle}</span>}
+					</span>
+				</p>
+			</dialog>
+		))}
 		{n > 1 && (
 			<div class="punkte" role="group" aria-label="Stimme auswählen">
 				{stimmen.map((s, i) => (
@@ -113,6 +135,17 @@ const n = stimmen.length;
 			if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) waehle(jetzt + (dx < 0 ? 1 : -1));
 		}, { passive: true });
 
+		// Ganze Stimme: Fenster öffnen, solange es offen ist, wechselt nichts
+		box.querySelectorAll<HTMLButtonElement>('[data-oeffne]').forEach((knopf) => {
+			const fenster = document.getElementById(knopf.dataset.oeffne!) as HTMLDialogElement | null;
+			if (!fenster) return;
+			knopf.addEventListener('click', () => { halt(); fenster.showModal(); });
+			fenster.querySelector('[data-schliessen]')?.addEventListener('click', () => fenster.close());
+			// Klick auf den abgedunkelten Rand schließt ebenfalls
+			fenster.addEventListener('click', (e) => { if (e.target === fenster) fenster.close(); });
+			fenster.addEventListener('close', () => { knopf.focus(); if (!box.matches(':hover')) weiter(); });
+		});
+
 		planen();
 	});
 </script>
@@ -123,11 +156,12 @@ const n = stimmen.length;
 	.stimme {
 		grid-area: 1 / 1; margin: 0;
 		display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-		background: var(--papier);
+		background: var(--papier); min-height: 20rem;
 		opacity: 0; visibility: hidden; transition: opacity 500ms ease, visibility 500ms ease;
 	}
 	.stimme.aktiv { opacity: 1; visibility: visible; }
-	.foto { width: 100%; height: 100%; min-height: 16rem; object-fit: cover; }
+	/* Das Foto füllt die Höhe, die der Text vorgibt, bestimmt sie aber nicht selbst (sonst würden Hochformate alles strecken) */
+	.foto { width: 100%; height: 0; min-height: 100%; object-fit: cover; }
 	.inhalt { display: grid; align-content: center; gap: 1.25rem; padding: clamp(1.5rem, 3.5vw, 2.75rem); }
 	blockquote { margin: 0; font-style: italic; font-size: clamp(1.02rem, 1.3vw, 1.12rem); line-height: 1.65; }
 	blockquote p::before { content: '„'; }
@@ -135,6 +169,36 @@ const n = stimmen.length;
 	.wer { display: grid; gap: 0.1rem; font-size: 0.92rem; }
 	.wer strong { font-family: var(--serif); font-size: 1.15rem; }
 	.wer span { color: var(--leise); }
+
+	/* Link „Ganze Stimme lesen“ */
+	.ganz-lesen {
+		justify-self: start; padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
+		font: inherit; font-size: 0.92rem; font-weight: 600; text-decoration: underline; text-decoration-color: var(--gelb);
+		text-decoration-thickness: 2px; text-underline-offset: 0.25em;
+	}
+	.ganz-lesen:hover { text-decoration-color: currentColor; }
+
+	/* Fenster mit der ganzen Stimme */
+	.ganz {
+		margin: auto; /* mittig, das globale Zurücksetzen der Abstände würde es sonst nach links oben schieben */
+		width: min(42rem, calc(100vw - 2rem)); max-height: min(85vh, 50rem); padding: clamp(1.5rem, 4vw, 2.5rem);
+		border: 0; border-top: 4px solid var(--gelb); background: var(--papier); color: var(--tinte);
+		overflow-y: auto; overscroll-behavior: contain;
+	}
+	.ganz::backdrop { background: rgb(0 0 0 / 0.6); }
+	.ganz blockquote { display: grid; gap: 0.9rem; padding-right: 1.5rem; }
+	.ganz blockquote p::before, .ganz blockquote p::after { content: none; }
+	.ganz blockquote p:first-child::before { content: '„'; }
+	.ganz blockquote p:last-child::after { content: '“'; }
+	.ganz .wer { display: flex; align-items: center; gap: 0.9rem; margin: 1.5rem 0 0; }
+	.ganz .wer > span { display: grid; gap: 0.1rem; }
+	.ganz .wer > span > span { color: var(--leise); }
+	.mini { width: 3.5rem; height: 3.5rem; border-radius: 50%; object-fit: cover; }
+	.zu {
+		position: sticky; top: 0; float: right; margin: -0.5rem -0.5rem 0 0.5rem; display: grid; place-items: center;
+		width: 2.5rem; height: 2.5rem; padding: 0; border: 0; border-radius: 50%; background: var(--sand); color: inherit; cursor: pointer;
+	}
+	.zu:hover { background: var(--gelb); color: #1b1b19; }
 
 	/* Punkte wie bei den Worten oben: klein, aber mit großer Klickfläche */
 	.punkte { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
@@ -149,9 +213,12 @@ const n = stimmen.length;
 	/* Am Handy: Foto klein und rund neben dem Namen, damit die Karte nicht zu hoch wird */
 	@media (max-width: 700px) {
 		.stimme { grid-template-columns: 4.5rem minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 1rem; align-content: start; padding: 1.4rem; }
+		.stimme { min-height: 0; }
 		.foto { grid-column: 1; grid-row: 2; width: 4.5rem; height: 4.5rem; min-height: 0; border-radius: 50%; align-self: center; }
 		.inhalt { display: contents; }
 		blockquote { grid-column: 1 / -1; grid-row: 1; margin-bottom: 1.1rem; }
+		.ganz-lesen { grid-column: 1 / -1; grid-row: 2; margin-bottom: 1.1rem; }
+		.stimme:has(.ganz-lesen) .foto, .stimme:has(.ganz-lesen) .wer { grid-row: 3; }
 		.wer { grid-column: 2; grid-row: 2; align-self: center; }
 		.stimme:not(:has(.foto)) .wer { grid-column: 1 / -1; }
 	}

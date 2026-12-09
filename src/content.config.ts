@@ -58,7 +58,7 @@ const seiten = defineCollection({
 		galerie: z.array(z.object({ bild: image(), alt: z.string() })).optional(),
 		// Nur Startseite: Stimmen von Teilnehmern. Nur echte Texte mit Einverständnis der Verfasser.
 		stimmenTitel: z.string().optional(),
-		stimmen: z.array(z.object({ text: z.string(), name: z.string().optional(), rolle: z.string().optional(), bild: image().optional() })).optional(),
+		stimmen: z.array(z.object({ text: z.string(), langtext: z.string().optional(), name: z.string().optional(), rolle: z.string().optional(), bild: image().optional() })).optional(), // langtext: ganze Stimme, wenn text gekürzt ist
 		// Nur Jahresprogramme (Mentoring seit 29.11.2026, Trail Pass seit 01.12.2026): eigene Seite mit Kasten wie bei den Formaten, Textabschnitten und Modulterminen.
 		// Absätze in den Texten mit Leerzeile trennen, Zeilen mit „- “ am Anfang werden zur Liste.
 		bildAlt: z.string().optional(),

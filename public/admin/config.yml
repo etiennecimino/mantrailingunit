@@ -228,7 +228,8 @@ collections:
             summary: '{{fields.name}}'
             hint: Nur echte Texte. Die Reihenfolge hier ist die Reihenfolge auf der Seite.
             fields:
-              - { label: Text, name: text, widget: text }
+              - { label: Text, name: text, widget: text, hint: Auf der Seite höchstens etwa 100 Wörter, sonst wird der Bereich sehr hoch. Längere Stimmen hier kürzen und unten ganz eintragen. }
+              - { label: Ganzer Text (optional), name: langtext, widget: text, required: false, hint: Nur ausfüllen, wenn der Text oben gekürzt ist. Dann erscheint der Link „Ganze Stimme lesen“. Leerzeile = neuer Absatz. }
               - { label: Vorname, name: name, widget: string, required: false }
               - { label: Zusatz, name: rolle, widget: string, required: false, hint: Zum Beispiel „Trailurlaub“. }
               - { label: Foto, name: bild, widget: image, required: false, choose_url: false }

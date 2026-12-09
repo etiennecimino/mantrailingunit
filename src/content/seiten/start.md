@@ -128,9 +128,41 @@ stimmen:
       genau, was noch nicht funktioniert, aber sein Feedback ist so klar, wertschätzend und konstruktiv, dass man
       hinterher nicht denkt: „Mist, das habe ich falsch gemacht!“, sondern: „Ah, jetzt habe ich verstanden! Das
       probiere ich gleich noch mal!“ Ich komme auf jeden Fall wieder.
+    langtext: |-
+      Eine Woche „Trails zwischen den Meeren“ mit Chris liegt hinter uns. Und ich muss sagen: Ich bin wirklich begeistert!
+
+      Was Chris macht, ist weit mehr, als einfach nur gute Trails zu legen. Er schaut sich jedes Mensch-Hund-Team ganz genau an, erkennt, wo es gerade steht, was es braucht und was der nächste sinnvolle Schritt ist. Und darauf stimmt er seine Aufgaben unglaublich individuell ab.
+
+      Was mich aber besonders beeindruckt hat, ist seine Art zu unterrichten.
+
+      Chris schafft etwas, das ich für eine ganz große Kunst halte: Er fordert, ohne zu überfordern. Er sieht sehr genau, was noch nicht funktioniert, aber sein Feedback ist so klar, wertschätzend und konstruktiv, dass man hinterher nicht denkt: „Mist, das habe ich falsch gemacht!“, sondern: „Ah, jetzt habe ich verstanden! Das probiere ich gleich noch mal!“
+
+      Und genau das macht für mich richtig gutes Lernen aus.
+
+      Auch schwierige Situationen werden nicht einfach irgendwie durchgezogen. Chris findet immer einen Weg, die Aufgabe so anzupassen und die nötige Unterstützung zu geben, dass Mensch und Hund daran wachsen können. Schritt für Schritt, mit wachsendem Verständnis und vor allem mit unglaublich viel Freude.
+
+      Dazu kommt eine hervorragende Organisation, eine wunderbare Atmosphäre und ein Mensch, der seine hohe fachliche Kompetenz mit so viel Sympathie, Geduld und Begeisterung vermittelt, dass Lernen einfach Spaß macht.
+
+      Und zwar beiden Enden der Leine!
+
+      Misha und ich haben in dieser Woche unglaublich viel mitgenommen. Nicht nur an Wissen und Können, sondern auch als Team.
+
+      Lieber Chris, ganz herzlichen Dank für diese großartige Woche! Ich komme auf jeden Fall wieder. Und ich kann jedem, der mit seinem Hund nicht nur trailen, sondern wirklich gemeinsam lernen und wachsen möchte, deine „Trails zwischen den Meeren“ von Herzen empfehlen!
     name: Gosia
     rolle: Trails zwischen den Meeren
     bild: ../../assets/bilder/stimme-gosia.jpg
+  - text: >-
+      Ich bin mit einer ziemlich vorgefertigten Meinung ins Mantrailing gestartet und hätte nie gedacht, dass ich
+      meine Sichtweise so schnell und so positiv verändern würde. Schon nach den ersten Trainingseinheiten merke ich,
+      wie viel Freude mir und meiner Hündin dieser gemeinsame Weg macht und wie sehr wir daran wachsen. Eine
+      entscheidende Rolle spielt dabei für mich die besondere Art des Trainers: seine ruhige, wertschätzende und
+      einfühlsame Art, seine fachliche Kompetenz und Verlässlichkeit. Diese Mischung aus Vertrauen, Sicherheit und
+      individueller Begleitung macht das Mantrailing bei Chris für mich zu etwas ganz Besonderem.
+    langtext: |-
+      Ich bin mit einer ziemlich vorgefertigten Meinung ins Mantrailing gestartet und hätte nie gedacht, dass ich meine Sichtweise so schnell und so positiv verändern würde. Schon nach den ersten Trainingseinheiten merke ich, wie viel Freude mir und meiner Hündin dieser gemeinsame Weg macht und wie sehr wir daran wachsen. Mantrailing ist für mich eine ganz besondere Art, als Team zusammenzuwachsen, sich gegenseitig besser kennenzulernen und Vertrauen aufzubauen. Eine entscheidende Rolle spielt dabei für mich die besondere Art des Trainers: seine ruhige, wertschätzende und einfühlsame Art, seine fachliche Kompetenz und Verlässlichkeit sowie vor allem die Fähigkeit, jedes Mensch-Hund-Team individuell wahrzunehmen, dort abzuholen, wo es gerade steht, und ganz gezielt auf dessen Bedürfnisse einzugehen. Diese Mischung aus Vertrauen, Sicherheit und individueller Begleitung macht das Mantrailing bei Chris für mich zu etwas ganz Besonderem.
+    name: Sophia
+    rolle: Neu im Mantrailing
+    bild: ../../assets/bilder/stimme-einsteigerin.jpg
 geschichteTitel: Back to the Roots
 geschichteText: >-
   Manchmal muss man viele Wege gehen, um wieder dort anzukommen, wo man eigentlich zu Hause ist.
