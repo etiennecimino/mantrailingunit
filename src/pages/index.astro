@@ -141,6 +141,12 @@ const termine = (echte.length > 0 ? echte : alleTermine).slice(0, 3);
 			<div class="wrap">
 				<Rubrik text={start.stimmenTitel} />
 				<Stimmen stimmen={start.stimmen ?? []} />
+				{start.googleBewertung && (
+					<p class="google">
+						<span>Du warst schon dabei?</span>
+						<a class="knopf rand" href={start.googleBewertung} target="_blank" rel="noopener">{start.googleBewertungText ?? 'Bewerte mich auf Google'}</a>
+					</p>
+				)}
 			</div>
 		</section>
 	)}
@@ -275,4 +281,7 @@ const termine = (echte.length > 0 ? echte : alleTermine).slice(0, 3);
 	@media (max-width: 680px) {
 		.zwei { grid-template-columns: 1fr; }
 	}
+	/* Knopf zu den Google Rezensionen unter den Stimmen (nur ein Link, nichts von Google eingebettet, also kein Cookie Banner nötig) */
+	.google { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem 1rem; margin-top: 1.75rem; }
+	.google span { color: var(--leise); }
 </style>

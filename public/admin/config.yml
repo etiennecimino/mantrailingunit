@@ -218,6 +218,8 @@ collections:
               - { label: Foto, name: bild, widget: image, choose_url: false }
               - { label: Bildbeschreibung, name: alt, widget: string, hint: 'Was ist auf dem Foto zu sehen?' }
           - { label: Überschrift Stimmen, name: stimmenTitel, widget: string, required: false }
+          - { label: Link zu deinen Google Rezensionen, name: googleBewertung, widget: string, required: false, hint: Erscheint als Knopf unter den Stimmen. Am besten den kurzen Link aus dem Google Unternehmensprofil („Rezensionen anfordern“). Leer lassen, dann kein Knopf. }
+          - { label: Text auf dem Google Knopf, name: googleBewertungText, widget: string, required: false }
           - label: Stimmen von Teilnehmern
             name: stimmen
             widget: list

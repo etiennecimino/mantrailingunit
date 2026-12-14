@@ -72,6 +72,8 @@ galerie:
   - bild: ../../assets/bilder/galerie-6.jpg
     alt: Ein schwarzbrauner Hund trailt über einen Bootssteg, die Hundeführerin in Warnweste folgt ihm.
 stimmenTitel: Was Teilnehmer sagen
+googleBewertung: 'https://www.google.com/maps/place/Mantrailing+Unit/@53.7873308,9.9206354,17z/data=!4m8!3m7!1s0x47b22e97606f4a57:0x8e906d760ebe702e!8m2!3d53.7873308!4d9.9206354!9m1!1b1!16s%2Fg%2F1tkv8t_7'
+googleBewertungText: Bewerte mich auf Google
 # Stimmen (17.11.2026, Zuordnung von Chris): Reihenfolge Monika, Anja, Birte, Heike, Isabell. Vornamen auf Wunsch von Chris.
 # Nur echte Texte, die Verfasser müssen einverstanden sein. Name am besten Vorname und erster Buchstabe.
 #   - text: Der Text der Teilnehmerin
