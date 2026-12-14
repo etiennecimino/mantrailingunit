@@ -28,7 +28,12 @@ const bc = (await seite('business-chance')).data;
 					) : (
 						<Platzhalter text="Link zum Partnershop" klein />
 					)}
-					<WhatsApp text="Frag mich auf WhatsApp" rand />
+					{/* Seit 14.12.2026 Beratungsgespräch über meetergo statt WhatsApp (Wunsch von Chris). Ohne Link wieder WhatsApp. */}
+					{hn.buchungLink ? (
+						<a class="knopf rand" href={hn.buchungLink} target="_blank" rel="noopener">{hn.knopf ?? 'Beratungsgespräch buchen'}</a>
+					) : (
+						<WhatsApp text="Frag mich auf WhatsApp" rand />
+					)}
 				</div>
 				<p class="hinweis">Transparent gesagt: Ich bin Partner{site.partner && ` von ${site.partner}`}. Der Partnershop ist eine Seite meines Partnerunternehmens, dort gelten dessen Bedingungen und Datenschutzhinweise.</p>
 			</div>

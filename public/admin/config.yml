@@ -1,7 +1,7 @@
 # Redaktionssystem (Decap CMS) für Chris, erreichbar unter /admin
 #
 # LOGIN: Decap Turbo (kostenlos für eine Seite und eine Person, Chris braucht kein GitHub Konto).
-# Zum Livegang den Abschnitt backend umstellen, die fertigen Zeilen stehen direkt darunter als Kommentar.
+# Eingerichtet am 14.12.2026: Chris meldet sich unter www.mantrailingunit.de/admin/ mit Google an.
 # Bis dahin nur auf deinem PC testbar, Änderungen landen direkt in deinen Dateien:
 #   1. Terminal: npm run dev
 #   2. zweites Terminal: npx decap-server
@@ -14,8 +14,9 @@
 # den Handy Standort. Auf der Seite selbst erscheinen nur verkleinerte Kopien ohne Kameradaten.
 
 backend:
-  name: github
-  repo: etiennecimino/chris-boysen
+  # Login über Decap Turbo (Konto von Chris, Seite „Mantrailing Unit“, eingerichtet am 14.12.2026)
+  name: turbo-github
+  turbo_site_id: da812171-83e6-4949-8ae4-e6666850c2d0
   branch: main
   commit_messages:
     create: 'Neu: {{collection}} {{slug}}'
@@ -24,11 +25,7 @@ backend:
     uploadMedia: 'Bild hochgeladen: {{path}}'
     deleteMedia: 'Bild gelöscht: {{path}}'
 
-# ZUM LIVEGANG (Decap Turbo): oben nur die Zeilen name und repo ersetzen, so dass es heißt
-#   name: turbo-github
-#   turbo_site_id: HIER-DIE-SITE-ID   (steht in Decap Turbo im Reiter Overview der Seite)
-#   branch: main
-# commit_messages bleiben stehen, local_backend auch (gilt nur auf deinem PC).
+# local_backend gilt nur auf deinem PC (npx decap-server), online wird es ignoriert.
 
 local_backend: true
 locale: de
@@ -375,6 +372,8 @@ collections:
           - *einleitung
           - *kurz
           - *google
+          - { label: Link zum Beratungsgespräch (meetergo), name: buchungLink, widget: string, required: false, hint: Leer lassen, dann erscheint stattdessen der WhatsApp Knopf. }
+          - { label: Text auf dem Knopf, name: knopf, widget: string, required: false, hint: 'Zum Beispiel „Beratungsgespräch buchen“' }
           - *text
 
       - name: business-chance

@@ -10,8 +10,10 @@ kurz: >-
   Hundenahrung und Supplements, die du direkt über meinen Partnershop bestellen kannst.
 beschreibung: >-
   Hundenahrung und Supplements, empfohlen von Hundetrainer Chris Boysen. Direkt im Partnershop bestellen.
+buchungLink: https://cal.meetergo.com/chris-boysen/beratungsgesprach-ernaehrung?lang=de
+knopf: Beratungsgespräch buchen
 ---
 
 Daher bin ich froh, seit Jahren ein Partnerunternehmen an meiner Seite zu haben, das genau diese Produkte herstellt, naturnah und artgerecht in eigener Manufaktur.
 
-Bestellen kannst du direkt im Partnershop. Wenn du nicht weißt, was zu deinem Hund passt, schreib mir.
+Bestellen kannst du direkt im Partnershop. Wenn du nicht weißt, was zu deinem Hund passt, buch dir einfach ein Beratungsgespräch mit mir.

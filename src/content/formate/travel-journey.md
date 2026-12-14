@@ -23,3 +23,5 @@ Stell dir vor, du entdeckst mit deinem Hund eine Insel, erkundest historische St
 Unbekannte Gerüche, wechselnde Untergründe und neue Herausforderungen zeigen dir deinen Hund aus anderen Blickwinkeln. Die Aufgaben stimme ich auf euren Ausbildungsstand ab und begleite euch mit gezielten Beobachtungen und Rückmeldungen. Dabei zählt nicht die Anzahl der Trails, sondern das, was wir aus ihnen lernen.
 
 Zwischen den Trainingseinheiten bleibt genug Zeit für eigene Unternehmungen und die gemeinsame Auszeit mit deinem Hund. Fünf bis sechs Tage, die weit über den letzten Trail hinauswirken.
+
+**Flexible Zahlungsmöglichkeiten.** Du möchtest den Gesamtbetrag lieber in mehreren Teilbeträgen bezahlen? Gerne biete ich dir nach individueller Vereinbarung eine zins- und gebührenfreie Teilzahlung an. Sprich mich einfach darauf an.

@@ -91,6 +91,9 @@ module:
     von: 2027-11-26
     bis: 2027-11-28
 abschluss:
+  - titel: Flexible Zahlungsmöglichkeiten
+    text: |-
+      Du möchtest den Gesamtbetrag lieber in mehreren Teilbeträgen bezahlen? Gerne biete ich dir nach individueller Vereinbarung eine zins- und gebührenfreie Teilzahlung an. Sprich mich einfach darauf an.
   - titel: Fünf exklusive Plätze
     text: |-
       Das Jahresmentoring ist ein exklusives Angebot für Menschen, die sich und ihren Hund intensiv und nachhaltig weiterentwickeln möchten.

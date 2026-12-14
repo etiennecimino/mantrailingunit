@@ -109,6 +109,9 @@ abschluss:
       Der Preis umfasst sämtliche Präsenztrainings und die damit verbundenen Trainingsleistungen aller vier Module.
 
       Anreise, Unterkunft, Verpflegung und optional gebuchte Zwischenbetreuung sind nicht im Preis enthalten.
+  - titel: Flexible Zahlungsmöglichkeiten
+    text: |-
+      Du möchtest den Gesamtbetrag lieber in mehreren Teilbeträgen bezahlen? Gerne biete ich dir nach individueller Vereinbarung eine zins- und gebührenfreie Teilzahlung an. Sprich mich einfach darauf an.
   - titel: Sichere dir deinen Trainingsplatz
     text: |-
       Vier gemeinsame Trainingsmodule, die nicht für sich allein stehen, sondern Teil deiner langfristigen Entwicklung im Mantrailing sind.
