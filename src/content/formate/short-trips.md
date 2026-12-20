@@ -7,7 +7,7 @@ kurz: Drei Tage voller Trails und gemeinsamer Erlebnisse.
 oben: Kleine Auszeit. Großes Abenteuer.
 untertitel: Drei Tage raus. Unzählige Eindrücke mitnehmen.
 bild: ../../assets/bilder/short-trips.jpg
-bildAlt: Ein Hund trailt vor einem Reetdachhaus auf Föhr, dahinter blauer Himmel
+bildAlt: Ein brauner Hund in gelber Weste trailt mit seiner Hundeführerin an einem bunten Strandladen vorbei
 bildFormat: quer
 fakten:
   dauer: 3 Tage
