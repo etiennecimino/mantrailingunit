@@ -106,6 +106,8 @@ const teilenBild = Astro.site ? new URL('/teilen.png', Astro.site).href : undefi
 
 	* { box-sizing: border-box; margin: 0; }
 	[hidden] { display: none !important; }
+	/* Spamfalle in den Formularen: aus dem Bild geschoben statt versteckt, damit Bots sie nicht als versteckt erkennen */
+	.falle { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 	html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 	body {
 		font-family: var(--sans);

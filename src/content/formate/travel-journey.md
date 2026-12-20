@@ -1,5 +1,5 @@
 ---
-titel: Trailreise
+titel: Trailreisen
 edition: Fünf bis sechs Tage
 reihenfolge: 5
 neu: false

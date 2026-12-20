@@ -7,7 +7,7 @@ einleitung: >-
 kurz: >-
   Acht unterschiedliche Wege, deinen Hund neu zu erleben, gemeinsam zu wachsen und besondere Momente zu teilen.
 beschreibung: >-
-  Mantrailing Workshops und Reisen mit Chris Boysen: erster Trail, Trail-Check, Kurztrips, Trailreisen und Training bei euch vor Ort für Gruppen und Vereine.
+  Mantrailing Workshops und Reisen mit Chris Boysen: erster Trail, Trailcheck, Kurztrips, Trailreisen und Training bei euch vor Ort für Gruppen und Vereine.
 termineLeer: >-
   Die Termine für 2027 stehen bald fest. Schreib mir, wenn du als Erstes davon erfahren möchtest.
 individuellTitel: Hol mich zu euch

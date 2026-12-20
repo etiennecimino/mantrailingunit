@@ -192,5 +192,5 @@ zahlen:
     zusatz: '+'
     text: Kilometer zu Fuß, fast einmal um die Welt
 beschreibung: >-
-  Mantrailing mit Chris Boysen aus Alveslohe: erster Trail, Trail-Check, Workshops, Kurztrips, Trailreisen, Trail Pass und Jahresmentoring 2027.
+  Mantrailing mit Chris Boysen aus Alveslohe: erster Trail, Trailcheck, Workshops, Kurztrips, Trailreisen, Trail Pass und Jahresmentoring 2027.
 ---

@@ -6,11 +6,12 @@ import { getCollection } from 'astro:content';
 const formate = (await getCollection('formate')).sort((a, b) => a.data.reihenfolge - b.data.reihenfolge);
 ---
 
-<form class="formular" name="anmeldung" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/danke" data-anmeldung>
+<form class="formular" name="anmeldung" method="POST" data-netlify="true" netlify-honeypot="webseite" action="/danke" data-anmeldung>
 	<input type="hidden" name="form-name" value="anmeldung" />
-	<p hidden>
-		<label>Nicht ausfüllen: <input name="bot-field" /></label>
-	</p>
+	<!-- Spamfalle: für Menschen unsichtbar, Bots füllen das Feld „Webseite“ gern aus. Ist es gefüllt, verwirft Netlify die Nachricht. -->
+	<div class="falle" aria-hidden="true">
+		<label>Webseite <input name="webseite" type="text" tabindex="-1" autocomplete="off" /></label>
+	</div>
 
 	<div class="zeile">
 		<label>

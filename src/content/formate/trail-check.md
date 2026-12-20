@@ -1,5 +1,5 @@
 ---
-titel: Trail-Check
+titel: Trailcheck
 edition: Für alle, die schon trailen
 reihenfolge: 2
 neu: true
@@ -18,10 +18,10 @@ fakten:
   inklusive: ''
 downloads:
   - datei: /downloads/trail-check-ablauf.pdf
-    text: So läuft der Trail-Check ab
+    text: So läuft der Trailcheck ab
 ---
 
-Manchmal reicht ein einziger Trail, um im Training weiterzukommen. Wenn du bereits trailst, bekommst du beim Trail-Check einen konzentrierten Blick von außen auf eure aktuelle Arbeit: Was funktioniert gut? Und welchen Punkt würde ich mir in eurem Training genauer anschauen?
+Manchmal reicht ein einziger Trail, um im Training weiterzukommen. Wenn du bereits trailst, bekommst du beim Trailcheck einen konzentrierten Blick von außen auf eure aktuelle Arbeit: Was funktioniert gut? Und welchen Punkt würde ich mir in eurem Training genauer anschauen?
 
 Du arbeitest mit deinem Hund einen Trail. Ich beobachte eure Zusammenarbeit und gebe dir gezielte Rückmeldung. Es geht nicht um möglichst viele Trails, sondern um Erkenntnisse, die du in eure weitere Sucharbeit mitnimmst.
 
