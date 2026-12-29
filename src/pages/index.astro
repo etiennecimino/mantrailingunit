@@ -252,6 +252,8 @@ const termine = (echte.length > 0 ? echte : alleTermine).slice(0, 3);
 	.formate .kopf { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 1rem 3rem; align-items: end; margin-bottom: clamp(2rem, 4vw, 3rem); }
 	.formate .einleitung { color: var(--leise); }
 	.download-zeile { margin-top: 1.5rem; }
+	/* Ohne PDF im Redaktionssystem bleibt die Zeile leer und nimmt keinen Platz weg */
+	.download-zeile:empty { display: none; }
 
 	.zeile-kopf { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.75rem; }
 

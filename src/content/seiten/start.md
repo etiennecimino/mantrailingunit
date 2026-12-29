@@ -176,8 +176,6 @@ geschichteText: >-
 zahlenTitel: Mantrailing Unit in Zahlen
 # Zahlen nur eintragen, wenn sie stimmen. Ohne wert erscheint im Entwurf ein Platzhalter, live nichts.
 zahlenHinweis: Die Zahlen sind Hochrechnungen aus über 17 Jahren Mantrailing.
-programmPdf: /downloads/mantrailing-unit-programm-2027.pdf
-programmPdfText: Programm 2027 als PDF
 zahlen:
   - wert: 17
     zusatz: '+'

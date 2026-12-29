@@ -146,6 +146,8 @@ const nr = (n: number) => String(n).padStart(2, '0');
 	.nr { font-family: var(--sans); font-weight: 400; font-size: 0.78rem; color: var(--rubrik); }
 
 	.download-zeile { margin-top: 1.25rem; }
+	/* Ohne PDF im Redaktionssystem bleibt die Zeile leer und nimmt keinen Platz weg */
+	.download-zeile:empty { display: none; }
 	.individuell h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
 	.individuell-raster { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1rem clamp(2rem, 5vw, 4.5rem); align-items: start; }
 	.individuell .aktionen { margin-top: 1.5rem; }
