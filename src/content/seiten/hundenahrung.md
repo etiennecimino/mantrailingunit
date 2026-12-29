@@ -12,6 +12,9 @@ beschreibung: >-
   Hundenahrung und Supplements, empfohlen von Hundetrainer Chris Boysen. Direkt im Partnershop bestellen.
 buchungLink: https://cal.meetergo.com/chris-boysen/beratungsgesprach-ernaehrung?lang=de
 knopf: Beratungsgespräch buchen
+futterrechner: true
+futterrechnerTitel: Futterrechner
+futterrechnerText: Tagesration ermitteln
 ---
 
 Daher bin ich froh, seit Jahren ein Partnerunternehmen an meiner Seite zu haben, das genau diese Produkte herstellt, naturnah und artgerecht in eigener Manufaktur.

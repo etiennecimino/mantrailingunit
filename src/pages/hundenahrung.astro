@@ -51,6 +51,21 @@ const bc = (await seite('business-chance')).data;
 		</div>
 	</section>
 
+	{/* Futterrechner (Beta, Wunsch von Chris 29.12.2026): eine Kachel wie bei seinem Vorbild, der Rechner liegt auf einer Unterseite */}
+	{hn.futterrechner && (
+		<section class="abschnitt wrap werkzeug-abschnitt">
+			<a class="werkzeug" href="/hundenahrung/futterrechner">
+				<span class="symbol" aria-hidden="true">
+					<svg viewBox="0 0 24 24" width="22" height="22"><path d="M3 11h18l-1.6 6.2A2.4 2.4 0 0 1 17.1 19H6.9a2.4 2.4 0 0 1-2.3-1.8L3 11Z M8.5 8.2c0-1.2 1-2.2 2.2-2.2M12.8 7.6c0-1.6 1.3-2.9 2.9-2.9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+				</span>
+				<span class="ecke" aria-hidden="true">↗</span>
+				<span class="titel">{hn.futterrechnerTitel ?? 'Futterrechner'}</span>
+				{hn.futterrechnerText && <span class="zeile">{hn.futterrechnerText}</span>}
+				<span class="status">Testversion</span>
+			</a>
+		</section>
+	)}
+
 	<section class="abschnitt sand">
 		<div class="wrap teaser">
 			<div>
@@ -72,10 +87,22 @@ const bc = (await seite('business-chance')).data;
 	.text-fehlt { margin-top: 2rem; max-width: 38em; }
 	.teaser { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem 3rem; align-items: end; }
 	.teaser .einleitung { margin-top: 1rem; }
+	/* Futterrechner Kachel (Vorbild: Werkzeug Kacheln bei Jordwyn, im Design der Seite) */
+	.werkzeug-abschnitt { padding-top: 0; }
+	.werkzeug { position: relative; display: grid; gap: 0.35rem; width: min(100%, 21rem); padding: 1.4rem 1.5rem 1.3rem; background: var(--sand); border: 1px solid var(--linie); color: var(--tinte); text-decoration: none; transition: border-color 0.2s; }
+	.werkzeug:hover, .werkzeug:focus-visible { border-color: var(--gelb); }
+	.symbol { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin-bottom: 0.9rem; background: var(--papier); border: 1px solid var(--linie); color: var(--gelb); }
+	:root[data-design='hell'] .symbol { color: var(--tinte); background: var(--gelb); border-color: var(--gelb); }
+	.ecke { position: absolute; top: 1.2rem; right: 1.3rem; color: var(--leise); font-size: 1.05rem; }
+	.werkzeug:hover .ecke { color: var(--gelb); }
+	.titel { font-family: var(--serif); font-weight: 700; font-size: 1.3rem; line-height: 1.2; }
+	.zeile { color: var(--leise); }
+	.status { margin-top: 0.9rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--leise); }
 
 	@media (max-width: 900px) {
 		.raster, .teaser { grid-template-columns: 1fr; }
 		.galerie { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 		.teaser .knopf { justify-self: start; }
+		.werkzeug { width: 100%; }
 	}
 </style>

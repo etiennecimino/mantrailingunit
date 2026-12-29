@@ -1,0 +1,21 @@
+---
+// Futterrechner von Chris als Beta (Wunsch 29.12.2026): eigene Unterseite, nicht im Menü, nicht in der Sitemap,
+// für Google gesperrt (noindex). Erreichbar über den Knopf auf der Hundenahrung Seite.
+// Der Rechner selbst liegt unverändert in src/futterrechner/futterrechner.html (siehe LIESMICH dort).
+import Layout from '../../layouts/Layout.astro';
+import rechner from '../../futterrechner/futterrechner.html?raw';
+import { site } from '../../data/site';
+---
+
+<Layout title={`Futterrechner (Beta) | ${site.name}`} description="Futterrechner für Hundenahrung und Supplements, Testversion." noindex>
+	<div class="wrap seite">
+		<a class="zurueck" href="/hundenahrung">Zurück zu Hundenahrung und Supplements</a>
+		<Fragment set:html={rechner} />
+	</div>
+</Layout>
+
+<style>
+	.seite { padding-block: clamp(1.5rem, 4vw, 2.5rem) clamp(3rem, 6vw, 5rem); }
+	.zurueck { display: inline-block; font-size: 0.9rem; color: var(--leise); text-underline-offset: 3px; }
+	.zurueck:hover { color: var(--tinte); }
+</style>

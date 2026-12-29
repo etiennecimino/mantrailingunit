@@ -376,6 +376,9 @@ collections:
           - *google
           - { label: Link zum Beratungsgespräch (meetergo), name: buchungLink, widget: string, required: false, hint: Leer lassen, dann erscheint stattdessen der WhatsApp Knopf. }
           - { label: Text auf dem Knopf, name: knopf, widget: string, required: false, hint: 'Zum Beispiel „Beratungsgespräch buchen“' }
+          - { label: Futterrechner zeigen, name: futterrechner, widget: boolean, required: false, default: true, hint: 'Kachel zum Futterrechner (Beta) zwischen den Fotos und der Business Chance. Aus = Kachel weg, die Seite /hundenahrung/futterrechner bleibt erreichbar.' }
+          - { label: Futterrechner Titel, name: futterrechnerTitel, widget: string, required: false, hint: 'Zum Beispiel „Futterrechner“' }
+          - { label: Futterrechner Zeile darunter, name: futterrechnerText, widget: string, required: false, hint: 'Kurz, zum Beispiel „Tagesration ermitteln“' }
           - *text
 
       - name: business-chance

@@ -85,6 +85,10 @@ const seiten = defineCollection({
 		knopf: z.string().optional(),
 		knopfKurz: z.string().optional(), // kurzer Knopf oben neben dem Kasten
 		buchungLink: z.string().url().optional(),
+		// Hundenahrung: Knopf zum Futterrechner (Beta, seit 29.12.2026)
+		futterrechner: z.boolean().optional(),
+		futterrechnerTitel: z.string().optional(),
+		futterrechnerText: z.string().optional(), // kurze Zeile unter dem Titel, z. B. „Tagesration ermitteln“
 		downloads: z.array(z.object({ datei: z.string(), text: z.string() })).optional(), // PDFs auf den Programmseiten (Ausschreibung, Leistungen)
 	}),
 });
